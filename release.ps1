@@ -23,7 +23,7 @@ if ($LASTEXITCODE -ne 0) { throw 'dotnet publish falló' }
 # Con repositorio: bajar la versión anterior para que vpk genere una actualización delta (descarga pequeña).
 if ($repo) { vpk download github --repoUrl $repo -o dist\releases }
 
-vpk pack --packId Notch --packVersion $Version --packDir dist\publish --mainExe Notch.exe `
+vpk pack --runtime win-x64 --packId Notch --packVersion $Version --packDir dist\publish --mainExe Notch.exe `
     --packTitle Notch --packAuthors Notch --icon src\Notch\Assets\notch.ico -o dist\releases
 if ($LASTEXITCODE -ne 0) { throw 'vpk pack falló' }
 
