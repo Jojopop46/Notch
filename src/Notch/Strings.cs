@@ -28,4 +28,7 @@ static class Strings
     public const string Focus = "Trabajo";
     public const string Break = "Descanso";
     public const string SystemStatus = "Sistema";
+    public const string Notifications = "Notificaciones";
+    public const string NoNotifications = "Sin notificaciones";
+    public const string NotificationsDenied = "Windows no permite leer las notificaciones. Actívalo en Configuración → Privacidad y seguridad → Notificaciones.";
 }

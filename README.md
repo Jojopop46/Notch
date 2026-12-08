@@ -17,6 +17,7 @@ No hace falta instalar .NET. Como el ejecutable no está firmado, Windows puede 
 - **Notas:** se guardan solas al escribir.
 - **Pomodoro** (actívalo en Ajustes → Módulos): temporizador de trabajo y descanso; mientras corre, la notch cerrada muestra la cuenta atrás. Duraciones en Ajustes → Módulos.
 - **Sistema** (actívalo en Ajustes → Módulos): uso de CPU, memoria y batería.
+- **Notificaciones** (actívalo en Ajustes → Módulos): los avisos de Windows aparecen unos segundos en la notch cerrada, y al abrirla ves los últimos y puedes descartarlos. Si Windows no da permiso: *Configuración → Privacidad y seguridad → Notificaciones*. Ojo al compartir pantalla: el texto del aviso se ve.
 
 ## Temas
 Ajustes → **Temas** → *Exportar tema…* crea un `.json` con tamaño, colores, fuente y animación. Compártelo; otros lo cargan con *Importar tema…*.
