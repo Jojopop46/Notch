@@ -11,6 +11,7 @@ sealed class WeatherModule : INotchModule
 {
     public string Id => "weather";
     public string Title => Strings.Weather;
+    public string Icon => "";
     public UIElement Compact { get; }
     public UIElement Expanded { get; }
     public bool HasCompactContent => true; // siempre muestra al menos la hora

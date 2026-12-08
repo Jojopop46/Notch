@@ -187,6 +187,21 @@ public sealed class SettingsWindow : Window
             DockPanel.SetDock(up, Dock.Right);
             panel.Children.Add(row);
         }
+
+        var layouts = new (string Id, string Name)[]
+        {
+            ("auto", "Automática (columnas hasta 3 módulos, luego pestañas)"),
+            ("columns", "Columnas (todos a la vista)"),
+            ("tabs", "Pestañas (uno a la vez)"),
+        };
+        var layout = new ComboBox
+        {
+            ItemsSource = layouts.Select(l => l.Name).ToList(),
+            SelectedIndex = Math.Max(0, Array.FindIndex(layouts, l => l.Id == s.Layout)),
+        };
+        layout.SelectionChanged += (_, _) => Update(x => x with { Layout = layouts[layout.SelectedIndex].Id });
+        panel.Children.Add(new Border { Height = 12 });
+        panel.Children.Add(Row("Distribución", layout));
         return panel;
     }
 

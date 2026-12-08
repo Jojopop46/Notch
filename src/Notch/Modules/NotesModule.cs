@@ -12,6 +12,7 @@ sealed class NotesModule : INotchModule
 {
     public string Id => "notes";
     public string Title => Strings.Notes;
+    public string Icon => "";
     public UIElement Compact { get; } = new Border();
     public UIElement Expanded { get; }
     public bool HasCompactContent => false;

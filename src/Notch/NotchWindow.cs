@@ -140,6 +140,8 @@ public sealed class NotchWindow : Window
     {
         expandedHost.Children.Clear();
         expandedHost.ColumnDefinitions.Clear();
+        expandedHost.RowDefinitions.Clear();
+        if (NotchLayout.UseTabs(s.Layout, active.Count)) { BuildTabs(); return; }
         for (var i = 0; i < active.Count; i++)
         {
             if (i > 0)
@@ -156,6 +158,48 @@ public sealed class NotchWindow : Window
             Grid.SetColumn(view, expandedHost.ColumnDefinitions.Count - 1);
             expandedHost.Children.Add(view);
         }
+    }
+
+    string? selectedTab; // se recuerda mientras la app está abierta
+
+    /// <summary>Un módulo a la vez, con una fila de pestañas arriba (para cuando no caben en columnas).</summary>
+    void BuildTabs()
+    {
+        if (active.Count == 0) return;
+        var selected = active.FirstOrDefault(m => m.Id == selectedTab) ?? active[0];
+        selectedTab = selected.Id;
+
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
+        foreach (var m in active)
+        {
+            var tab = new Button
+            {
+                Style = (Style)Application.Current.Resources["TabButton"],
+                Tag = m == selected ? "selected" : null,
+                ToolTip = m.Title,
+                Content = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Children =
+                    {
+                        new TextBlock { Text = m.Icon, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
+                        new TextBlock { Text = m.Title, FontSize = 12, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center },
+                    },
+                },
+            };
+            System.Windows.Automation.AutomationProperties.SetName(tab, m.Title);
+            tab.Click += (_, _) => { selectedTab = m.Id; BuildExpanded(); };
+            bar.Children.Add(tab);
+        }
+
+        expandedHost.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        expandedHost.RowDefinitions.Add(new RowDefinition());
+        expandedHost.Children.Add(bar);
+        var view = selected.Expanded;
+        (LogicalTreeHelper.GetParent(view) as Panel)?.Children.Remove(view);
+        if (view is FrameworkElement fe) fe.Margin = new Thickness(0);
+        Grid.SetRow(view, 1);
+        expandedHost.Children.Add(view);
     }
 
     void RefreshCompact()

@@ -15,6 +15,7 @@ sealed class MusicModule : INotchModule
 {
     public string Id => "music";
     public string Title => Strings.Music;
+    public string Icon => "";
     public UIElement Compact { get; }
     public UIElement Expanded { get; }
     public bool HasCompactContent { get; private set; }

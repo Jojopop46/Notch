@@ -8,6 +8,8 @@ public interface INotchModule
 {
     string Id { get; }
     string Title { get; }
+    /// <summary>Glifo de Segoe MDL2 Assets para su pestaña.</summary>
+    string Icon { get; }
     UIElement Compact { get; }
     UIElement Expanded { get; }
     bool HasCompactContent { get; }

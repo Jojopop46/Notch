@@ -42,6 +42,24 @@ public class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void Layout_Auto_UsesTabsOnlyAboveThreeModules()
+    {
+        Assert.False(NotchLayout.UseTabs("auto", 3));
+        Assert.True(NotchLayout.UseTabs("auto", 4));
+        Assert.True(NotchLayout.UseTabs("tabs", 1));
+        Assert.False(NotchLayout.UseTabs("columns", 6));
+    }
+
+    [Fact]
+    public void Normalize_UnknownLayout_BecomesAuto()
+    {
+        File.WriteAllText(P("s.json"), "{\"Layout\":\"rara\"}");
+        Assert.Equal("auto", JsonStore.Load(P("s.json"), AppSettings.Default).Normalize().Layout);
+        File.WriteAllText(P("s.json"), "{}");
+        Assert.Equal("auto", JsonStore.Load(P("s.json"), AppSettings.Default).Normalize().Layout);
+    }
+
+    [Fact]
     public void ThemeImport_MissingField_Throws()
     {
         File.WriteAllText(P("t.json"), "{\"Width\":100}");

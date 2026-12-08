@@ -3,11 +3,11 @@ namespace Notch.Core;
 public record AppSettings(
     Theme Theme, int MonitorIndex, double OffsetX, string[] Modules,
     bool OpenOnHover, string Hotkey, string City, double Latitude, double Longitude,
-    bool Fahrenheit, bool HideInFullscreen, bool StartWithWindows)
+    bool Fahrenheit, bool HideInFullscreen, bool StartWithWindows, string Layout = "auto")
 {
     public static AppSettings Default { get; } = new(
         Theme.Default, 0, 0, ["music", "weather", "notes"],
-        true, "Ctrl+Alt+N", "", 0, 0, false, true, false);
+        true, "Ctrl+Alt+N", "", 0, 0, false, true, false, "auto");
 
     /// <summary>Rellena con valores por defecto los campos que faltan en ajustes de versiones anteriores.</summary>
     public AppSettings Normalize() => this with
@@ -16,6 +16,7 @@ public record AppSettings(
         Modules = Modules ?? Default.Modules,
         Hotkey = string.IsNullOrWhiteSpace(Hotkey) ? Default.Hotkey : Hotkey,
         City = City ?? "",
+        Layout = NotchLayout.All.Contains(Layout) ? Layout : "auto",
     };
 
     // Los records comparan arrays por referencia; Modules se compara por contenido.
@@ -24,9 +25,19 @@ public record AppSettings(
         && Modules.SequenceEqual(o.Modules) && OpenOnHover == o.OpenOnHover && Hotkey == o.Hotkey
         && City == o.City && Latitude == o.Latitude && Longitude == o.Longitude
         && Fahrenheit == o.Fahrenheit && HideInFullscreen == o.HideInFullscreen
-        && StartWithWindows == o.StartWithWindows;
+        && StartWithWindows == o.StartWithWindows && Layout == o.Layout;
 
     public override int GetHashCode() => HashCode.Combine(Theme, City, Hotkey, Modules.Length);
+}
+
+/// <summary>Cómo se reparten los módulos con la notch abierta.</summary>
+public static class NotchLayout
+{
+    public static readonly string[] All = ["auto", "columns", "tabs"];
+
+    /// <summary>"auto": columnas hasta 3 módulos (caben lado a lado); con más, pestañas.</summary>
+    public static bool UseTabs(string layout, int moduleCount) =>
+        layout == "tabs" || (layout == "auto" && moduleCount > 3);
 }
 
 public static class Paths
