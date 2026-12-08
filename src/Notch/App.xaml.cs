@@ -29,6 +29,7 @@ public partial class App : Application
         tray = new Tray(OpenSettings, p => notch.SetPaused(p), () => Shutdown());
         notch.HotkeyFailed += key => tray.Balloon(string.Format(Strings.HotkeyTaken, key));
         notch.Show();
+        if (e.Args.Contains("--settings")) OpenSettings();
     }
 
     static readonly System.Net.Http.HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
@@ -36,7 +37,18 @@ public partial class App : Application
     IEnumerable<INotchModule> CreateModules() =>
         [new Modules.MusicModule(), new Modules.WeatherModule(Http), new Modules.NotesModule()];
 
-    void OpenSettings() { }
+    SettingsWindow? settingsWindow;
+
+    void OpenSettings()
+    {
+        if (settingsWindow is null)
+        {
+            settingsWindow = new SettingsWindow(settings, SaveSettings, Http);
+            settingsWindow.Closed += (_, _) => settingsWindow = null;
+            settingsWindow.Show();
+        }
+        settingsWindow.Activate();
+    }
 
     public void SaveSettings(AppSettings s)
     {

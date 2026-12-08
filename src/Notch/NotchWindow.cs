@@ -82,11 +82,10 @@ public sealed class NotchWindow : Window
         var t = s.Theme;
 
         FontFamily = new FontFamily(t.FontFamily);
-        var bg = (SolidColorBrush)new BrushConverter().ConvertFromString(t.Background)!;
-        bg.Opacity = t.Opacity;
+        var bg = new SolidColorBrush(ParseColor(t.Background, Colors.Black)) { Opacity = t.Opacity };
         shell.Background = bg;
         shell.CornerRadius = new CornerRadius(0, 0, t.CornerRadius, t.CornerRadius);
-        Resources["Accent"] = new BrushConverter().ConvertFromString(t.Accent);
+        Resources["Accent"] = new SolidColorBrush(ParseColor(t.Accent, Color.FromRgb(0x4F, 0x8C, 0xFF)));
 
         // Módulos: se arrancan/paran según la lista y el orden de los ajustes.
         var wanted = s.Modules.Where(all.ContainsKey).Distinct().Select(id => all[id]).ToList();
@@ -103,6 +102,13 @@ public sealed class NotchWindow : Window
         SetShellSize(expanded, animate: false);
         if (hotkeyChanged) RegisterHotkey();
         UpdateVisibility();
+    }
+
+    // Un color mal escrito a mano en settings.json no debe dejar la notch sin dibujar.
+    static Color ParseColor(string text, Color fallback)
+    {
+        try { return (Color)ColorConverter.ConvertFromString(text); }
+        catch (FormatException) { return fallback; }
     }
 
     public void SetPaused(bool p) { paused = p; UpdateVisibility(); }
