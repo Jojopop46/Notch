@@ -16,6 +16,11 @@ static class Win32
     [DllImport("user32.dll")]
     public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
+    /// <summary>Deja que la instancia ya abierta pase al frente cuando esta se lo pide.</summary>
+    [DllImport("user32.dll")]
+    public static extern bool AllowSetForegroundWindow(int processId);
+    public const int ASFW_ANY = -1;
+
     [DllImport("shell32.dll")]
     static extern int SHQueryUserNotificationState(out int state);
 
@@ -94,7 +99,9 @@ static class Win32
                 case "shift": mods |= MOD_SHIFT; break;
                 case "win": mods |= MOD_WIN; break;
                 default:
-                    if (!Enum.TryParse<Key>(part, true, out var k)) return null;
+                    // "3" sería Key con valor 3 (otra tecla); los dígitos se llaman D0..D9 en WPF.
+                    var name = part.Length == 1 && char.IsDigit(part[0]) ? "D" + part : part;
+                    if (int.TryParse(name, out _) || !Enum.TryParse<Key>(name, true, out var k)) return null;
                     key = k;
                     break;
             }

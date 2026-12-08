@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -18,6 +19,7 @@ sealed class NotesModule : INotchModule
     public event Action? CompactChanged { add { } remove { } }
 
     readonly NotesStore store = new(Paths.Notes);
+    readonly TextBlock title = Ui.Header(Strings.Notes.ToUpperInvariant());
     readonly StackPanel list = new();
     readonly ScrollViewer listView;
     readonly TextBox editor = new() { Style = (Style)Application.Current.Resources["NoteBox"] };
@@ -44,9 +46,9 @@ sealed class NotesModule : INotchModule
         var add = Ui.IconButton("", Strings.NewNote, NewNote);
         add.Width = add.Height = 24;
         add.FontSize = 11;
-        var head = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Children = { add, Ui.Header(Strings.Notes.ToUpperInvariant()) } };
+        var head = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Children = { add, title } };
         DockPanel.SetDock(add, Dock.Right);
-        ((TextBlock)head.Children[1]).VerticalAlignment = VerticalAlignment.Center;
+        title.VerticalAlignment = VerticalAlignment.Center;
 
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -64,13 +66,20 @@ sealed class NotesModule : INotchModule
     }
 
     public void Start() { }
-    public void Stop() => SaveNow();
-    public void OnExpandedChanged(bool expanded) { if (!expanded) SaveNow(); }
+    public void Stop() { if (editing is not null) CloseEditor(); }
+
+    // Al cerrarse la notch se guarda; una nota que quedó vacía se descarta en vez de quedar como "…".
+    public void OnExpandedChanged(bool expanded)
+    {
+        if (expanded) return;
+        if (editing is not null && string.IsNullOrWhiteSpace(editor.Text)) CloseEditor();
+        else SaveNow();
+    }
 
     void NewNote()
     {
-        var n = store.Add("");
-        Open(n);
+        Note? n = null;
+        if (Safe(() => n = store.Add(""))) Open(n!);
     }
 
     void Open(Note n)
@@ -86,7 +95,7 @@ sealed class NotesModule : INotchModule
     void CloseEditor()
     {
         SaveNow();
-        if (editing is Guid id && string.IsNullOrWhiteSpace(editor.Text)) store.Delete(id); // nota vacía: no se guarda
+        if (editing is Guid id && string.IsNullOrWhiteSpace(editor.Text)) Safe(() => store.Delete(id)); // nota vacía: no se guarda
         editing = null;
         editView.Visibility = Visibility.Collapsed;
         listView.Visibility = Visibility.Visible;
@@ -95,7 +104,7 @@ sealed class NotesModule : INotchModule
 
     void DeleteCurrent()
     {
-        if (editing is Guid id) store.Delete(id);
+        if (editing is Guid id) Safe(() => store.Delete(id));
         editing = null;
         editor.Text = "";
         CloseEditor();
@@ -104,7 +113,25 @@ sealed class NotesModule : INotchModule
     void SaveNow()
     {
         saveTimer.Stop();
-        if (editing is Guid id) store.Update(id, editor.Text);
+        if (editing is Guid id) Safe(() => store.Update(id, editor.Text));
+    }
+
+    // Si el disco falla, avisar en la propia notch: el texto sigue en el editor y se reintenta al seguir escribiendo.
+    bool Safe(Action write)
+    {
+        try
+        {
+            write();
+            title.Text = Strings.Notes.ToUpperInvariant();
+            title.Foreground = Ui.Dim;
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            title.Text = $"{Strings.Notes.ToUpperInvariant()} · {Strings.SaveFailed}";
+            title.Foreground = Brushes.Orange;
+            return false;
+        }
     }
 
     void RenderList()

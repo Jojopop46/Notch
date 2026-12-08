@@ -16,6 +16,8 @@ static class Strings
     public const string NewNote = "Nueva nota";
     public const string NotesEmpty = "Sin notas. Pulsa + para crear una.";
     public const string CityNotFound = "Ciudad no encontrada";
+    public const string NoConnection = "Sin conexión a internet; inténtalo de nuevo";
+    public const string SaveFailed = "no se pudo guardar";
     public const string InvalidTheme = "Tema no válido";
     public const string Music = "Música";
     public const string Weather = "Clima";

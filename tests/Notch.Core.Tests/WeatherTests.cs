@@ -79,8 +79,20 @@ public class WeatherTests : IDisposable
         Assert.Null(await new WeatherService(Ok(Fixture("geocode-empty.json")), Cache).FindCityAsync("asdfgh"));
 
     [Fact]
-    public async Task FindCityAsync_Offline_ReturnsNull() =>
-        Assert.Null(await new WeatherService(Offline(), Cache).FindCityAsync("Lima"));
+    public async Task FindCityAsync_Offline_ThrowsSoCallerCanSayNoConnection() =>
+        await Assert.ThrowsAsync<HttpRequestException>(() => new WeatherService(Offline(), Cache).FindCityAsync("Lima"));
+
+    [Fact]
+    public void ParseGeocode_ResultsNotArray_ReturnsNull() =>
+        Assert.Null(OpenMeteo.ParseGeocode("{\"results\":{}}"));
+
+    [Fact]
+    public async Task GetAsync_CacheNotWritable_StillReturnsWeather()
+    {
+        Directory.CreateDirectory(Cache); // una carpeta con el nombre del archivo: escribir falla
+        var w = await new WeatherService(Ok(Fixture("forecast.json")), Cache).GetAsync(19.4, -99.1, false);
+        Assert.Equal(23.1, w!.Temp);
+    }
 
     [Fact]
     public void WeatherIcon_KnownAndUnknownCodes()

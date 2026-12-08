@@ -20,7 +20,7 @@ public class NotesStore(string path)
     public void Update(Guid id, string text)
     {
         var i = notes.FindIndex(n => n.Id == id);
-        if (i < 0) return;
+        if (i < 0 || notes[i].Text == text) return;
         notes[i] = notes[i] with { Text = text, Modified = DateTime.Now };
         Save();
     }

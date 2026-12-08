@@ -60,9 +60,13 @@ sealed class WeatherModule : INotchModule
     public void Start() { refresh.Start(); clockTimer.Start(); }
     public void Stop() { refresh.Stop(); clockTimer.Stop(); }
 
+    bool loadedOnce;
+    int loadId;
+
     public async void OnSettingsChanged(AppSettings settings)
     {
-        var changed = settings.Latitude != s.Latitude || settings.Longitude != s.Longitude || settings.Fahrenheit != s.Fahrenheit || compactTemp.Text == "";
+        // Solo se pide el clima si cambió el lugar o las unidades, no en cada paso de un deslizador.
+        var changed = !loadedOnce || settings.Latitude != s.Latitude || settings.Longitude != s.Longitude || settings.Fahrenheit != s.Fahrenheit || settings.City != s.City;
         s = settings;
         header.Text = string.IsNullOrEmpty(s.City) ? Strings.Weather.ToUpperInvariant() : $"{Strings.Weather.ToUpperInvariant()} · {s.City}";
         if (changed) await Load();
@@ -70,8 +74,14 @@ sealed class WeatherModule : INotchModule
 
     async Task Load()
     {
+        loadedOnce = true;
+        var id = ++loadId;
         if (string.IsNullOrEmpty(s.City)) { Show(null, Strings.SetCity); return; }
-        Show(await service.GetAsync(s.Latitude, s.Longitude, s.Fahrenheit), Strings.NoWeather);
+        var w = await service.GetAsync(s.Latitude, s.Longitude, s.Fahrenheit);
+        if (id != loadId) return; // una carga más nueva ya está en camino: no pintar datos viejos
+        Show(w, Strings.NoWeather);
+        // Sin datos (p. ej. arrancó sin red): reintentar a los 5 min en vez de esperar 30.
+        refresh.Interval = w is null ? TimeSpan.FromMinutes(5) : TimeSpan.FromMinutes(30);
     }
 
     void Show(WeatherNow? w, string emptyMessage)

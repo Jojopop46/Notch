@@ -75,12 +75,17 @@ sealed class MusicModule : INotchModule
         SetEmpty();
     }
 
+    int startId; // invalida un Start() que aún espera a RequestAsync cuando llega Stop()
+
     public async void Start()
     {
+        var id = ++startId;
         try
         {
-            manager = await MediaManager.RequestAsync();
-            manager.CurrentSessionChanged += (_, _) => ui.Invoke(() => Attach(manager.GetCurrentSession()));
+            var m = await MediaManager.RequestAsync();
+            if (id != startId) return; // se detuvo mientras esperábamos
+            manager = m;
+            manager.CurrentSessionChanged += OnSessionChanged;
             Attach(manager.GetCurrentSession());
         }
         catch (Exception) { SetEmpty(); } // sin servicio de medios (p. ej. Windows N): el módulo queda vacío
@@ -88,10 +93,16 @@ sealed class MusicModule : INotchModule
 
     public void Stop()
     {
-        Attach(null);
+        startId++;
+        if (manager is not null) manager.CurrentSessionChanged -= OnSessionChanged;
         manager = null;
+        Attach(null);
         progressTimer.Stop();
     }
+
+    // BeginInvoke: no bloquear el hilo de eventos de Windows esperando a la interfaz.
+    void OnSessionChanged(MediaManager m, CurrentSessionChangedEventArgs e) =>
+        ui.BeginInvoke(() => { if (manager == m) Attach(m.GetCurrentSession()); });
 
     public void OnExpandedChanged(bool e)
     {
@@ -117,22 +128,26 @@ sealed class MusicModule : INotchModule
         UpdateProgress();
     }
 
-    void OnMedia(MediaSession s, MediaPropertiesChangedEventArgs e) => ui.Invoke(() => _ = RefreshMedia());
-    void OnPlayback(MediaSession s, PlaybackInfoChangedEventArgs e) => ui.Invoke(RefreshPlayback);
-    void OnTimeline(MediaSession s, TimelinePropertiesChangedEventArgs e) => ui.Invoke(UpdateProgress);
+    void OnMedia(MediaSession s, MediaPropertiesChangedEventArgs e) => ui.BeginInvoke(() => _ = RefreshMedia());
+    void OnPlayback(MediaSession s, PlaybackInfoChangedEventArgs e) => ui.BeginInvoke(RefreshPlayback);
+    void OnTimeline(MediaSession s, TimelinePropertiesChangedEventArgs e) => ui.BeginInvoke(UpdateProgress);
+
+    int refreshId; // solo la última petición pinta: evita la carátula de la canción anterior
 
     async Task RefreshMedia()
     {
         var s = session;
         if (s is null) return;
+        var id = ++refreshId;
         try
         {
             var p = await s.TryGetMediaPropertiesAsync();
-            if (s != session) return; // cambió la sesión mientras esperábamos
+            if (s != session || id != refreshId) return; // llegó otra actualización mientras esperábamos
             title.Text = string.IsNullOrWhiteSpace(p.Title) ? Strings.NothingPlaying : p.Title;
             artist.Text = p.Artist;
             compactText.Text = string.IsNullOrWhiteSpace(p.Artist) ? p.Title : $"{p.Title} — {p.Artist}";
             var img = p.Thumbnail is null ? null : await LoadImage(p.Thumbnail);
+            if (id != refreshId) return;
             art.Source = compactArt.Source = img;
             compactArt.Visibility = img is null ? Visibility.Collapsed : Visibility.Visible;
             SetHasCompact(!string.IsNullOrWhiteSpace(p.Title));

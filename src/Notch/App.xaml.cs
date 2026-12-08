@@ -1,21 +1,38 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 using Notch.Core;
 
 namespace Notch;
 
 public partial class App : Application
 {
+    const string OpenSettingsSignal = "Notch.OpenSettings";
+
     Mutex? single;
+    EventWaitHandle? openSettingsSignal;
+    RegisteredWaitHandle? signalWait;
     Tray? tray;
     NotchWindow? notch;
     AppSettings settings = AppSettings.Default;
+    readonly DispatcherTimer saveTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         single = new Mutex(true, "Notch.SingleInstance", out var first);
-        if (!first) { Shutdown(); return; }
+        openSettingsSignal = new EventWaitHandle(false, EventResetMode.AutoReset, OpenSettingsSignal);
+        if (!first)
+        {
+            // Ya hay una notch abierta: "--settings" le pide que muestre sus Ajustes.
+            if (e.Args.Contains("--settings"))
+            {
+                Win32.AllowSetForegroundWindow(Win32.ASFW_ANY);
+                openSettingsSignal.Set();
+            }
+            Shutdown();
+            return;
+        }
 
         try
         {
@@ -26,6 +43,8 @@ public partial class App : Application
             notch.HotkeyFailed += key => tray.Balloon(string.Format(Strings.HotkeyTaken, key));
             notch.Show();
             if (e.Args.Contains("--settings")) OpenSettings();
+            signalWait = ThreadPool.RegisterWaitForSingleObject(openSettingsSignal,
+                (_, _) => Dispatcher.BeginInvoke(OpenSettings), null, Timeout.Infinite, executeOnlyOnce: false);
         }
         catch (Exception ex)
         {
@@ -38,6 +57,9 @@ public partial class App : Application
 
         // Ya arrancada: un fallo en un módulo se registra y no tumba toda la notch.
         DispatcherUnhandledException += (_, ex) => { Log(ex.Exception); ex.Handled = true; };
+        AppDomain.CurrentDomain.UnhandledException += (_, ex) => { if (ex.ExceptionObject is Exception x) Log(x); };
+        TaskScheduler.UnobservedTaskException += (_, ex) => { Log(ex.Exception); ex.SetObserved(); };
+        saveTimer.Tick += (_, _) => FlushSettings();
     }
 
     static void Log(Exception ex)
@@ -58,21 +80,34 @@ public partial class App : Application
         if (settingsWindow is null)
         {
             settingsWindow = new SettingsWindow(settings, SaveSettings, Http, () => notch?.HotkeyRegistered == true);
-            settingsWindow.Closed += (_, _) => settingsWindow = null;
+            settingsWindow.Closed += (_, _) => { settingsWindow = null; FlushSettings(); };
             settingsWindow.Show();
         }
         settingsWindow.Activate();
     }
 
+    /// <summary>Aplica al instante; escribe a disco agrupado (arrastrar un deslizador no hace decenas de escrituras).</summary>
     public void SaveSettings(AppSettings s)
     {
         settings = s;
-        JsonStore.Save(Paths.Settings, s);
         notch?.ApplySettings(s);
+        saveTimer.Stop();
+        saveTimer.Start();
+    }
+
+    void FlushSettings()
+    {
+        if (!saveTimer.IsEnabled) return;
+        saveTimer.Stop();
+        try { JsonStore.Save(Paths.Settings, settings); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log(e); }
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        FlushSettings();
+        signalWait?.Unregister(null);
+        openSettingsSignal?.Dispose();
         tray?.Dispose();
         notch?.Close();
         single?.Dispose();

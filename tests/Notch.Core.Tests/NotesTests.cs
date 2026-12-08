@@ -41,6 +41,18 @@ public class NotesTests : IDisposable
     }
 
     [Fact]
+    public void Update_SameText_KeepsDateAndOrder()
+    {
+        var s = new NotesStore(P);
+        var a = s.Add("a");
+        Thread.Sleep(5);
+        s.Add("b");
+        s.Update(a.Id, "a"); // abrir una nota sin editarla no debe moverla arriba
+        Assert.Equal("b", s.All[0].Text);
+        Assert.Equal(a.Modified, s.All[1].Modified);
+    }
+
+    [Fact]
     public void Update_UnknownId_DoesNothing()
     {
         var s = new NotesStore(P);

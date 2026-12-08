@@ -120,6 +120,12 @@ public sealed class SettingsWindow : Window
         var t = s.Theme;
         var fonts = new ComboBox { IsEditable = true, Text = t.FontFamily, ItemsSource = Fonts.SystemFontFamilies.Select(f => f.Source).OrderBy(n => n).ToList() };
         fonts.SelectionChanged += (_, _) => { if (fonts.SelectedItem is string f) UpdateTheme(x => x with { FontFamily = f }); };
+        // También vale escribir el nombre a mano (se aplica al salir del campo).
+        fonts.LostFocus += (_, _) =>
+        {
+            var typed = fonts.Text.Trim();
+            if (typed.Length > 0 && typed != s.Theme.FontFamily) UpdateTheme(x => x with { FontFamily = typed });
+        };
         return new StackPanel
         {
             Children =
@@ -225,7 +231,18 @@ public sealed class SettingsWindow : Window
             search.IsEnabled = false;
             status.Foreground = Brushes.Gray;
             status.Text = "Buscando…";
-            var found = string.IsNullOrWhiteSpace(city.Text) ? null : await weather.FindCityAsync(city.Text.Trim());
+            (string Name, double Lat, double Lon)? found;
+            try
+            {
+                found = string.IsNullOrWhiteSpace(city.Text) ? null : await weather.FindCityAsync(city.Text.Trim());
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                search.IsEnabled = true;
+                status.Foreground = Brushes.Red;
+                status.Text = Strings.NoConnection;
+                return;
+            }
             search.IsEnabled = true;
             if (found is null) { status.Foreground = Brushes.Red; status.Text = $"{Strings.CityNotFound}. Se mantiene: {(s.City == "" ? "ninguna" : s.City)}"; return; }
             var (name, lat, lon) = found.Value;

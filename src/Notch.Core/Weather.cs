@@ -31,7 +31,7 @@ public static class OpenMeteo
     public static (string Name, double Lat, double Lon)? ParseGeocode(string json)
     {
         using var doc = JsonDocument.Parse(json);
-        if (!doc.RootElement.TryGetProperty("results", out var r) || r.GetArrayLength() == 0) return null;
+        if (!doc.RootElement.TryGetProperty("results", out var r) || r.ValueKind != JsonValueKind.Array || r.GetArrayLength() == 0) return null;
         var first = r[0];
         return (first.GetProperty("name").GetString()!, first.GetProperty("latitude").GetDouble(), first.GetProperty("longitude").GetDouble());
     }
@@ -45,7 +45,8 @@ public class WeatherService(HttpClient http, string cachePath)
         try
         {
             var w = OpenMeteo.ParseForecast(await http.GetStringAsync(OpenMeteo.ForecastUrl(lat, lon, fahrenheit)));
-            JsonStore.Save(cachePath, new WeatherCache(lat, lon, fahrenheit, w));
+            try { JsonStore.Save(cachePath, new WeatherCache(lat, lon, fahrenheit, w)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // sin caché, pero el dato está
             return w;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or InvalidOperationException)
@@ -55,16 +56,13 @@ public class WeatherService(HttpClient http, string cachePath)
         }
     }
 
+    /// <summary>Null si la ciudad no existe. Sin conexión lanza HttpRequestException (o TaskCanceledException por tiempo),
+    /// para que la interfaz no confunda "sin red" con "ciudad no encontrada".</summary>
     public async Task<(string Name, double Lat, double Lon)?> FindCityAsync(string name)
     {
-        try
-        {
-            return OpenMeteo.ParseGeocode(await http.GetStringAsync(OpenMeteo.GeocodeUrl(name)));
-        }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException)
-        {
-            return null;
-        }
+        var json = await http.GetStringAsync(OpenMeteo.GeocodeUrl(name));
+        try { return OpenMeteo.ParseGeocode(json); }
+        catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException) { return null; }
     }
 }
 
