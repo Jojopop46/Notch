@@ -15,4 +15,10 @@
     <AssemblyName>Notch</AssemblyName>
   </PropertyGroup>
 
+  <!-- WinForms solo se usa para el ícono de la bandeja y la lista de monitores; evita choques de nombres con WPF. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
 </Project>
