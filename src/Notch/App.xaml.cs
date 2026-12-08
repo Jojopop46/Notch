@@ -31,7 +31,10 @@ public partial class App : Application
         notch.Show();
     }
 
-    IEnumerable<INotchModule> CreateModules() => [];
+    static readonly System.Net.Http.HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
+
+    IEnumerable<INotchModule> CreateModules() =>
+        [new Modules.MusicModule(), new Modules.WeatherModule(Http), new Modules.NotesModule()];
 
     void OpenSettings() { }
 

@@ -31,9 +31,48 @@ static class Win32
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, (IntPtr)((ex | WS_EX_TOOLWINDOW) & ~WS_EX_APPWINDOW));
     }
 
-    /// <summary>True si hay una app a pantalla completa (juego, video, presentación).</summary>
-    public static bool IsFullscreenAppRunning() =>
-        SHQueryUserNotificationState(out var s) == 0 && s is 2 or 3 or 4; // BUSY, D3D_FULL_SCREEN, PRESENTATION_MODE
+    [DllImport("user32.dll")]
+    static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    static extern bool GetWindowRect(IntPtr h, out RECT r);
+
+    [DllImport("user32.dll")]
+    static extern IntPtr MonitorFromWindow(IntPtr h, uint flags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO info);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int max);
+
+    [DllImport("user32.dll")]
+    static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+
+    struct RECT { public int L, T, R, B; }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct MONITORINFO { public int Size; public RECT Monitor, Work; public uint Flags; }
+
+    /// <summary>True si hay un juego/presentación (D3D, modo presentación) o la ventana activa cubre todo su monitor (video, F11).</summary>
+    public static bool IsFullscreenAppRunning()
+    {
+        // QUNS_BUSY (2) no se usa: Windows lo devuelve también sin pantalla completa (p. ej. con "No molestar").
+        if (SHQueryUserNotificationState(out var s) == 0 && s is 3 or 4) return true;
+
+        var fg = GetForegroundWindow();
+        if (fg == IntPtr.Zero) return false;
+        GetWindowThreadProcessId(fg, out var pid);
+        if (pid == Environment.ProcessId) return false;
+        var cls = new System.Text.StringBuilder(64);
+        GetClassName(fg, cls, cls.Capacity);
+        if (cls.ToString() is "Progman" or "WorkerW" or "Shell_TrayWnd") return false; // escritorio y barra de tareas
+
+        var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
+        if (!GetWindowRect(fg, out var r) || !GetMonitorInfo(MonitorFromWindow(fg, 2), ref info)) return false;
+        var m = info.Monitor;
+        return r.L <= m.L && r.T <= m.T && r.R >= m.R && r.B >= m.B;
+    }
 
     /// <summary>Convierte "Ctrl+Alt+N" en modificadores + tecla virtual. Null si no se entiende.</summary>
     public static (uint Mods, uint Vk)? ParseHotkey(string text)

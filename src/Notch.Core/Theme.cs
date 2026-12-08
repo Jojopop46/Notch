@@ -9,7 +9,7 @@ public record Theme(
     string Accent, string FontFamily, int AnimationMs)
 {
     public static Theme Default { get; } =
-        new(360, 36, 520, 260, 18, "#000000", 0.92, "#4F8CFF", "Segoe UI Variable", 220);
+        new(360, 36, 680, 250, 18, "#000000", 1.0, "#4F8CFF", "Segoe UI Variable", 220);
 }
 
 public static class ThemeFile
