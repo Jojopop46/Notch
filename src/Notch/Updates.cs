@@ -11,7 +11,7 @@ sealed class Updates
     //   "https://github.com/usuario/notch"  → GitHub Releases
     //   "https://mi-sitio.com/notch"        → cualquier web con el contenido de dist\releases
     //   @"\\servidor\notch" o "C:\..."      → una carpeta (red local o pruebas)
-    public const string RepoUrl = "";
+    public const string RepoUrl = "https://github.com/Jojopop46/Notch";
 
     static IUpdateSource CreateSource(string url) =>
         url.StartsWith("https://github.com/", StringComparison.OrdinalIgnoreCase) ? new GithubSource(url, null, prerelease: false)
