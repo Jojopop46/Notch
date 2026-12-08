@@ -79,9 +79,14 @@ public sealed class NotchWindow : Window
         };
     }
 
+    bool built;
+
     public void ApplySettings(AppSettings settings)
     {
         var hotkeyChanged = settings.Hotkey != s.Hotkey;
+        // Mover un deslizador de Ajustes llega aquí en cada paso: los módulos solo se rearman si cambió la lista o la distribución.
+        var modulesChanged = !built || !settings.Modules.SequenceEqual(s.Modules) || settings.Layout != s.Layout;
+        built = true;
         s = settings;
         var t = s.Theme;
 
@@ -92,12 +97,15 @@ public sealed class NotchWindow : Window
         Resources["Accent"] = new SolidColorBrush(ParseColor(t.Accent, Color.FromRgb(0x4F, 0x8C, 0xFF)));
 
         // Módulos: se arrancan/paran según la lista y el orden de los ajustes.
-        var wanted = s.Modules.Where(all.ContainsKey).Distinct().Select(id => all[id]).ToList();
-        foreach (var m in active.Except(wanted)) { m.Stop(); m.CompactChanged -= RefreshCompact; }
-        foreach (var m in wanted.Except(active)) { m.Start(); m.CompactChanged += RefreshCompact; }
-        active = wanted;
+        if (modulesChanged)
+        {
+            var wanted = s.Modules.Where(all.ContainsKey).Distinct().Select(id => all[id]).ToList();
+            foreach (var m in active.Except(wanted)) { m.Stop(); m.CompactChanged -= RefreshCompact; }
+            foreach (var m in wanted.Except(active)) { m.Start(); m.CompactChanged += RefreshCompact; }
+            active = wanted;
+        }
         foreach (var m in active) m.OnSettingsChanged(s);
-        BuildExpanded();
+        if (modulesChanged) BuildExpanded();
         RefreshCompact();
 
         Width = Math.Max(t.Width, t.ExpandedWidth);
@@ -236,7 +244,7 @@ public sealed class NotchWindow : Window
         // shortcut: usa el DPI de la ventana actual; con monitores de DPI distinto puede quedar desplazada hasta moverla una vez.
         var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
         var b = screen.Bounds;
-        Left = b.Left / scale + (b.Width / scale - Width) / 2 + s.OffsetX;
+        Left = Placement.Left(b.Left / scale, b.Width / scale, Width, s.OffsetX);
         Top = b.Top / scale;
     }
 

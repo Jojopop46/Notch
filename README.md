@@ -34,7 +34,7 @@ dotnet tool install -g vpk
 ```
 
 ```powershell
-dotnet test                            # pruebas de la lógica
+dotnet test                            # pruebas (lógica en Notch.Core.Tests, app en Notch.Tests)
 dotnet run --project src/Notch         # ejecutar
 ./release.ps1 -Version 1.0.0           # genera dist\releases (instalador, portátil y paquetes de actualización)
 powershell -File tools/make-icon.ps1   # regenera el ícono
@@ -49,3 +49,6 @@ Las copias instaladas buscan actualizaciones al arrancar y cada 24 h, las descar
 
 ### Añadir un módulo
 Implementa `INotchModule` en `src/Notch/Modules/` y regístralo en `App.CreateModules()` y en la lista de nombres de `SettingsWindow`.
+
+### Revisión automática
+Cada envío a `main` y cada pull request pasa por GitHub Actions (`.github/workflows/ci.yml`): ejecuta las pruebas y deja la versión portátil como artefacto descargable durante 14 días. Publicar versiones sigue siendo con `release.ps1`.
