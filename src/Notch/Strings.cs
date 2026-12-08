@@ -24,4 +24,8 @@ static class Strings
     public const string Music = "Música";
     public const string Weather = "Clima";
     public const string Notes = "Notas";
+    public const string Pomodoro = "Pomodoro";
+    public const string Focus = "Trabajo";
+    public const string Break = "Descanso";
+    public const string SystemStatus = "Sistema";
 }

@@ -13,6 +13,8 @@ public interface INotchModule
     UIElement Compact { get; }
     UIElement Expanded { get; }
     bool HasCompactContent { get; }
+    /// <summary>True si su vista compacta debe ganar a la de los módulos anteriores (p. ej. un temporizador en marcha).</summary>
+    bool CompactUrgent => false;
     /// <summary>True mientras el usuario interactúa (p. ej. escribe una nota): la notch no se cierra.</summary>
     bool KeepsOpen { get; }
     /// <summary>Se dispara cuando cambia HasCompactContent.</summary>

@@ -15,6 +15,8 @@ No hace falta instalar .NET. Como el ejecutable no está firmado, Windows puede 
 - **Música:** cualquier app que muestre controles de medios en Windows (Spotify, YouTube en el navegador, Apple Music…).
 - **Clima:** datos de [Open-Meteo](https://open-meteo.com), sin cuenta ni clave. Sin conexión muestra el último dato.
 - **Notas:** se guardan solas al escribir.
+- **Pomodoro** (actívalo en Ajustes → Módulos): temporizador de trabajo y descanso; mientras corre, la notch cerrada muestra la cuenta atrás. Duraciones en Ajustes → Módulos.
+- **Sistema** (actívalo en Ajustes → Módulos): uso de CPU, memoria y batería.
 
 ## Temas
 Ajustes → **Temas** → *Exportar tema…* crea un `.json` con tamaño, colores, fuente y animación. Compártelo; otros lo cargan con *Importar tema…*.

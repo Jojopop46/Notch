@@ -14,6 +14,7 @@ public sealed class SettingsWindow : Window
     static readonly Dictionary<string, string> ModuleNames = new()
     {
         ["music"] = Strings.Music, ["weather"] = Strings.Weather, ["notes"] = Strings.Notes,
+        ["pomodoro"] = Strings.Pomodoro, ["system"] = Strings.SystemStatus,
     };
 
     readonly Action<AppSettings> save;
@@ -202,6 +203,8 @@ public sealed class SettingsWindow : Window
         layout.SelectionChanged += (_, _) => Update(x => x with { Layout = layouts[layout.SelectedIndex].Id });
         panel.Children.Add(new Border { Height = 12 });
         panel.Children.Add(Row("Distribución", layout));
+        panel.Children.Add(Row("Pomodoro: trabajo (min)", Slider(5, 90, s.PomodoroWork, 5, "0", v => Update(x => x with { PomodoroWork = (int)v }))));
+        panel.Children.Add(Row("Pomodoro: descanso (min)", Slider(1, 30, s.PomodoroBreak, 1, "0", v => Update(x => x with { PomodoroBreak = (int)v }))));
         return panel;
     }
 

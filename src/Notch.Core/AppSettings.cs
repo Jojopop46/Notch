@@ -3,11 +3,14 @@ namespace Notch.Core;
 public record AppSettings(
     Theme Theme, int MonitorIndex, double OffsetX, string[] Modules,
     bool OpenOnHover, string Hotkey, string City, double Latitude, double Longitude,
-    bool Fahrenheit, bool HideInFullscreen, bool StartWithWindows, string Layout = "auto")
+    bool Fahrenheit, bool HideInFullscreen, bool StartWithWindows, string Layout = "auto",
+    int PomodoroWork = 25, int PomodoroBreak = 5)
 {
     public static AppSettings Default { get; } = new(
         Theme.Default, 0, 0, ["music", "weather", "notes"],
-        true, "Ctrl+Alt+N", "", 0, 0, false, true, false, "auto");
+        true, "Ctrl+Alt+N", "", 0, 0, false, true, false, "auto", 25, 5);
+
+    static int Minutes(int v, int fallback) => v <= 0 ? fallback : Math.Min(v, 180);
 
     /// <summary>Rellena con valores por defecto los campos que faltan en ajustes de versiones anteriores.</summary>
     public AppSettings Normalize() => this with
@@ -17,6 +20,8 @@ public record AppSettings(
         Hotkey = string.IsNullOrWhiteSpace(Hotkey) ? Default.Hotkey : Hotkey,
         City = City ?? "",
         Layout = NotchLayout.All.Contains(Layout) ? Layout : "auto",
+        PomodoroWork = Minutes(PomodoroWork, 25),
+        PomodoroBreak = Minutes(PomodoroBreak, 5),
     };
 
     // Los records comparan arrays por referencia; Modules se compara por contenido.
@@ -25,7 +30,8 @@ public record AppSettings(
         && Modules.SequenceEqual(o.Modules) && OpenOnHover == o.OpenOnHover && Hotkey == o.Hotkey
         && City == o.City && Latitude == o.Latitude && Longitude == o.Longitude
         && Fahrenheit == o.Fahrenheit && HideInFullscreen == o.HideInFullscreen
-        && StartWithWindows == o.StartWithWindows && Layout == o.Layout;
+        && StartWithWindows == o.StartWithWindows && Layout == o.Layout
+        && PomodoroWork == o.PomodoroWork && PomodoroBreak == o.PomodoroBreak;
 
     public override int GetHashCode() => HashCode.Combine(Theme, City, Hotkey, Modules.Length);
 }

@@ -204,7 +204,7 @@ public sealed class NotchWindow : Window
 
     void RefreshCompact()
     {
-        var first = active.FirstOrDefault(m => m.HasCompactContent);
+        var first = active.FirstOrDefault(m => m.CompactUrgent) ?? active.FirstOrDefault(m => m.HasCompactContent);
         UIElement content = first?.Compact ?? clock;
         if (compactHost.Children.Count == 1 && compactHost.Children[0] == content) return;
         compactHost.Children.Clear();
