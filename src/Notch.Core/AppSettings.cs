@@ -1,0 +1,48 @@
+namespace Notch.Core;
+
+public record AppSettings(
+    Theme Theme, int MonitorIndex, double OffsetX, string[] Modules,
+    bool OpenOnHover, string Hotkey, string City, double Latitude, double Longitude,
+    bool Fahrenheit, bool HideInFullscreen, bool StartWithWindows)
+{
+    public static AppSettings Default { get; } = new(
+        Theme.Default, 0, 0, ["music", "weather", "notes"],
+        true, "Ctrl+Alt+N", "", 0, 0, false, true, false);
+
+    /// <summary>Rellena con valores por defecto los campos que faltan en ajustes de versiones anteriores.</summary>
+    public AppSettings Normalize() => this with
+    {
+        Theme = Theme ?? Theme.Default,
+        Modules = Modules ?? Default.Modules,
+        Hotkey = string.IsNullOrWhiteSpace(Hotkey) ? Default.Hotkey : Hotkey,
+        City = City ?? "",
+    };
+
+    // Los records comparan arrays por referencia; Modules se compara por contenido.
+    public virtual bool Equals(AppSettings? o) =>
+        o is not null && Theme == o.Theme && MonitorIndex == o.MonitorIndex && OffsetX == o.OffsetX
+        && Modules.SequenceEqual(o.Modules) && OpenOnHover == o.OpenOnHover && Hotkey == o.Hotkey
+        && City == o.City && Latitude == o.Latitude && Longitude == o.Longitude
+        && Fahrenheit == o.Fahrenheit && HideInFullscreen == o.HideInFullscreen
+        && StartWithWindows == o.StartWithWindows;
+
+    public override int GetHashCode() => HashCode.Combine(Theme, City, Hotkey, Modules.Length);
+}
+
+public static class Paths
+{
+    public static string Root
+    {
+        get
+        {
+            var p = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Notch");
+            Directory.CreateDirectory(p);
+            return p;
+        }
+    }
+
+    public static string Settings => Path.Combine(Root, "settings.json");
+    public static string Notes => Path.Combine(Root, "notes.json");
+    public static string WeatherCache => Path.Combine(Root, "weather-cache.json");
+    public static string Themes => Directory.CreateDirectory(Path.Combine(Root, "themes")).FullName;
+}

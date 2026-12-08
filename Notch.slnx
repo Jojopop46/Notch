@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Notch.Core/Notch.Core.csproj" />
+    <Project Path="src/Notch/Notch.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Notch.Core.Tests/Notch.Core.Tests.csproj" />
+  </Folder>
+</Solution>
