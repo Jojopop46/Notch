@@ -17,7 +17,9 @@ public sealed class NotchWindow : Window
     readonly IReadOnlyDictionary<string, INotchModule> all;
     readonly Border shell = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, ClipToBounds = true };
     readonly Grid compactHost = new();
-    readonly Grid expandedHost = new() { Margin = new Thickness(16, 10, 16, 14), Opacity = 0 };
+    // Margen derecho extra: ahí va el botón de Ajustes.
+    readonly Grid expandedHost = new() { Margin = new Thickness(16, 10, 44, 14) };
+    readonly Grid expandedLayer = new() { Opacity = 0, IsHitTestVisible = false };
     readonly TextBlock clock = new() { FontSize = 14, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
     readonly DispatcherTimer collapseTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     readonly DispatcherTimer watchTimer = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -27,6 +29,7 @@ public sealed class NotchWindow : Window
     bool expanded, paused;
 
     public event Action<string>? HotkeyFailed;
+    public event Action? SettingsRequested;
 
     public NotchWindow(AppSettings settings, IReadOnlyDictionary<string, INotchModule> modules)
     {
@@ -41,7 +44,13 @@ public sealed class NotchWindow : Window
         ResizeMode = ResizeMode.NoResize;
         Foreground = Brushes.White;
 
-        shell.Child = new Grid { Children = { compactHost, expandedHost } };
+        var settingsButton = Ui.IconButton("", Strings.Settings, () => { Collapse(); SettingsRequested?.Invoke(); });
+        settingsButton.HorizontalAlignment = HorizontalAlignment.Right;
+        settingsButton.VerticalAlignment = VerticalAlignment.Top;
+        settingsButton.Margin = new Thickness(0, 8, 10, 0);
+        expandedLayer.Children.Add(expandedHost);
+        expandedLayer.Children.Add(settingsButton);
+        shell.Child = new Grid { Children = { compactHost, expandedLayer } };
         Content = shell;
 
         shell.MouseEnter += (_, _) => { collapseTimer.Stop(); if (s.OpenOnHover) Expand(); };
@@ -232,9 +241,9 @@ public sealed class NotchWindow : Window
         shell.BeginAnimation(WidthProperty, new DoubleAnimation(w, d) { EasingFunction = ease });
         shell.BeginAnimation(HeightProperty, new DoubleAnimation(h, d) { EasingFunction = ease });
         compactHost.BeginAnimation(OpacityProperty, new DoubleAnimation(big ? 0 : 1, d));
-        expandedHost.BeginAnimation(OpacityProperty, new DoubleAnimation(big ? 1 : 0, d));
+        expandedLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(big ? 1 : 0, d));
         compactHost.IsHitTestVisible = !big;
-        expandedHost.IsHitTestVisible = big;
+        expandedLayer.IsHitTestVisible = big;
     }
 
     void PlaceOnScreen()

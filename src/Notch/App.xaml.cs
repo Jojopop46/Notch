@@ -54,6 +54,7 @@ public partial class App : Application
             settings = JsonStore.Load(Paths.Settings, AppSettings.Default).Normalize();
             var modules = CreateModules().ToDictionary(m => m.Id);
             notch = new NotchWindow(settings, modules);
+            notch.SettingsRequested += OpenSettings;
             tray = new Tray(OpenSettings, p => notch.SetPaused(p), () => Shutdown());
             notch.HotkeyFailed += key => tray.Balloon(string.Format(Strings.HotkeyTaken, key));
             notch.Show();
