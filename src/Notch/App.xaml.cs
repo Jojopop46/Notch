@@ -8,6 +8,20 @@ namespace Notch;
 public partial class App : Application
 {
     const string OpenSettingsSignal = "Notch.OpenSettings";
+    const string ExitSignal = "Notch.Exit";
+
+    /// <summary>Lo usa el desinstalador/actualizador: pide a la notch abierta que se cierre y espera hasta 5 s.</summary>
+    public static void AskRunningInstanceToExit()
+    {
+        if (!EventWaitHandle.TryOpenExisting(ExitSignal, out var exit)) return;
+        using (exit) exit.Set();
+        using var running = Mutex.TryOpenExisting("Notch.SingleInstance", out var m) ? m : null;
+        try { running?.WaitOne(TimeSpan.FromSeconds(5)); }
+        catch (AbandonedMutexException) { } // se cerró sin soltarlo: igual ya no está
+    }
+
+    EventWaitHandle? exitSignal;
+    RegisteredWaitHandle? exitWait;
 
     Mutex? single;
     EventWaitHandle? openSettingsSignal;
@@ -16,6 +30,7 @@ public partial class App : Application
     NotchWindow? notch;
     AppSettings settings = AppSettings.Default;
     readonly DispatcherTimer saveTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    readonly Updates updates = new();
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -43,6 +58,12 @@ public partial class App : Application
             notch.HotkeyFailed += key => tray.Balloon(string.Format(Strings.HotkeyTaken, key));
             notch.Show();
             if (e.Args.Contains("--settings")) OpenSettings();
+            tray.SetVersion(updates.CurrentVersion);
+            updates.Ready += v => tray.ShowUpdate(v, updates.RestartNow);
+            _ = updates.CheckAsync();
+            exitSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ExitSignal);
+            exitWait = ThreadPool.RegisterWaitForSingleObject(exitSignal,
+                (_, _) => Dispatcher.BeginInvoke(() => Shutdown()), null, Timeout.Infinite, executeOnlyOnce: true);
             signalWait = ThreadPool.RegisterWaitForSingleObject(openSettingsSignal,
                 (_, _) => Dispatcher.BeginInvoke(OpenSettings), null, Timeout.Infinite, executeOnlyOnce: false);
         }
@@ -106,7 +127,10 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         FlushSettings();
+        updates.ApplyOnExit();
         signalWait?.Unregister(null);
+        exitWait?.Unregister(null);
+        exitSignal?.Dispose();
         openSettingsSignal?.Dispose();
         tray?.Dispose();
         notch?.Close();

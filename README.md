@@ -1,29 +1,47 @@
 # Notch para Windows
 
-Una barra flotante arriba al centro de la pantalla, estilo notch, con **música**, **clima** y **notas rápidas**. Se abre al pasar el mouse o con `Ctrl+Alt+N`.
+Una barra flotante arriba al centro de la pantalla, estilo notch, con **música**, **clima** y **notas rápidas**. Se abre al pasar el mouse, con un clic o con `Ctrl+Alt+N`.
+
+## Instalar
+- **Instalador:** `Notch-win-Setup.exe`. Crea el acceso en el menú Inicio, se desinstala desde *Configuración → Aplicaciones* y se actualiza solo.
+- **Portátil:** `Notch-win-Portable.zip`. Descomprime y abre `Notch.exe`; no se actualiza sola.
+
+No hace falta instalar .NET. Como el ejecutable no está firmado, Windows puede mostrar "Windows protegió tu PC": pulsa *Más información → Ejecutar de todas formas*.
 
 ## Usar
-1. Descarga `Notch.zip`, descomprímelo y abre `Notch.exe` (no necesita instalar nada).
-2. Clic derecho en el ícono de la bandeja → **Ajustes**: elige tu ciudad, colores, tamaño, módulos y atajo.
-3. `Notch.exe --settings` abre los Ajustes directamente.
-
-- **Música**: funciona con cualquier app que muestre controles de medios en Windows (Spotify, YouTube en el navegador, Apple Music…).
-- **Clima**: datos de [Open-Meteo](https://open-meteo.com), sin cuenta ni clave. Sin conexión muestra el último dato.
-- **Notas**: se guardan solas al escribir.
+- Clic derecho en el ícono de la bandeja → **Ajustes**: ciudad, colores, tamaño, módulos, atajo e inicio con Windows.
+- `Notch.exe --settings` abre los Ajustes (también si la notch ya está abierta).
+- **Música:** cualquier app que muestre controles de medios en Windows (Spotify, YouTube en el navegador, Apple Music…).
+- **Clima:** datos de [Open-Meteo](https://open-meteo.com), sin cuenta ni clave. Sin conexión muestra el último dato.
+- **Notas:** se guardan solas al escribir.
 
 ## Temas
 Ajustes → **Temas** → *Exportar tema…* crea un `.json` con tamaño, colores, fuente y animación. Compártelo; otros lo cargan con *Importar tema…*.
 
 ## Datos
-Todo vive en `%APPDATA%\Notch\`: `settings.json`, `notes.json`, `weather-cache.json`, `themes\` y `error.log` si algo falla.
+Ajustes y notas viven en `%APPDATA%\Notch\` (`settings.json`, `notes.json`, `weather-cache.json`, `themes\`, y `error.log` si algo falla). La app instalada vive en `%LOCALAPPDATA%\Notch\`.
 
 ## Desarrollo
-Requiere el SDK de .NET 10 (`winget install Microsoft.DotNet.SDK.10`).
+Requiere el SDK de .NET 10 y la herramienta `vpk`:
 
 ```powershell
-dotnet test                       # pruebas de la lógica
-dotnet run --project src/Notch    # ejecutar
-./publish.ps1                     # genera dist\Notch.exe y dist\Notch.zip
+winget install Microsoft.DotNet.SDK.10
+dotnet tool install -g vpk
 ```
 
-Para añadir un módulo nuevo: implementa `INotchModule` en `src/Notch/Modules/` y regístralo en `App.CreateModules()` y en la lista de nombres de `SettingsWindow`.
+```powershell
+dotnet test                            # pruebas de la lógica
+dotnet run --project src/Notch         # ejecutar
+./release.ps1 -Version 1.0.0           # genera dist\releases (instalador, portátil y paquetes de actualización)
+powershell -File tools/make-icon.ps1   # regenera el ícono
+```
+
+### Publicar actualizaciones
+1. Pon la fuente en `Updates.RepoUrl` (`src/Notch/Updates.cs`): un repositorio de GitHub, una web o una carpeta compartida.
+2. Sube el número de versión en cada publicación: `./release.ps1 -Version 1.0.1`.
+3. GitHub: `$env:GITHUB_TOKEN = "<token>"; ./release.ps1 -Version 1.0.1 -Upload`. Otra fuente: copia el contenido de `dist\releases` allí.
+
+Las copias instaladas buscan actualizaciones al arrancar y cada 24 h, las descargan en segundo plano y las instalan al cerrar la notch (o desde *Reiniciar para actualizar* en la bandeja).
+
+### Añadir un módulo
+Implementa `INotchModule` en `src/Notch/Modules/` y regístralo en `App.CreateModules()` y en la lista de nombres de `SettingsWindow`.

@@ -18,6 +18,8 @@ static class Strings
     public const string CityNotFound = "Ciudad no encontrada";
     public const string NoConnection = "Sin conexión a internet; inténtalo de nuevo";
     public const string SaveFailed = "no se pudo guardar";
+    public const string RestartToUpdate = "Reiniciar para actualizar a {0}";
+    public const string UpdateReady = "La versión {0} está lista. Se instalará al cerrar Notch, o reinicia desde este menú.";
     public const string InvalidTheme = "Tema no válido";
     public const string Music = "Música";
     public const string Weather = "Clima";

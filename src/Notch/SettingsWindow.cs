@@ -34,6 +34,7 @@ public sealed class SettingsWindow : Window
         Width = 520;
         Height = 560;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        Icon = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/notch.ico"));
         Content = tabs;
         Build();
     }
