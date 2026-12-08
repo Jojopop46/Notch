@@ -9,6 +9,8 @@ Una barra flotante arriba al centro de la pantalla, estilo notch, con **música*
 No hace falta instalar .NET. Como el ejecutable no está firmado, Windows puede mostrar "Windows protegió tu PC": pulsa *Más información → Ejecutar de todas formas*.
 
 ## Usar
+- El engranaje de la notch abierta muestra los **ajustes rápidos**: tema, módulos activos y distribución. Desde ahí, *Todos los ajustes…* abre la ventana completa.
+- Con cada aviso (canción nueva, fin del Pomodoro, notificación) la notch cerrada crece un momento. Se desactiva en Ajustes → Comportamiento.
 - Clic derecho en el ícono de la bandeja → **Ajustes**: ciudad, colores, tamaño, módulos, atajo e inicio con Windows.
 - Ajustes → **Módulos → Distribución**: *Automática* (columnas hasta 3 módulos, luego pestañas), *Columnas* o *Pestañas*.
 - `Notch.exe --settings` abre los Ajustes (también si la notch ya está abierta).
@@ -17,9 +19,11 @@ No hace falta instalar .NET. Como el ejecutable no está firmado, Windows puede 
 - **Notas:** se guardan solas al escribir.
 - **Pomodoro** (actívalo en Ajustes → Módulos): temporizador de trabajo y descanso; mientras corre, la notch cerrada muestra la cuenta atrás. Duraciones en Ajustes → Módulos.
 - **Sistema** (actívalo en Ajustes → Módulos): uso de CPU, memoria y batería.
-- **Notificaciones** (actívalo en Ajustes → Módulos): los avisos de Windows aparecen unos segundos en la notch cerrada, y al abrirla ves los últimos y puedes descartarlos. Si Windows no da permiso: *Configuración → Privacidad y seguridad → Notificaciones*. Ojo al compartir pantalla: el texto del aviso se ve.
+- **Notificaciones** (actívalo en Ajustes → Módulos): los avisos de Windows aparecen unos segundos en la notch cerrada, y al abrirla ves los últimos y puedes descartarlos, abrir su app con un clic o silenciar esa app (se reactiva en Ajustes → Comportamiento). Si Windows no da permiso: *Configuración → Privacidad y seguridad → Notificaciones*. Ojo al compartir pantalla: el texto del aviso se ve.
 
 ## Temas
+Hay 6 estilos listos (Oscuro, Translúcido, Neón, Medianoche, Bosque y Atardecer) en Ajustes → **Temas** y en los ajustes rápidos. Cambian colores y esquinas; conservan tus tamaños y fuente.
+
 Ajustes → **Temas** → *Exportar tema…* crea un `.json` con tamaño, colores, fuente y animación. Compártelo; otros lo cargan con *Importar tema…*.
 
 ## Datos

@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -20,9 +20,12 @@ public sealed class NotchWindow : Window
     // Margen derecho extra: ahí va el botón de Ajustes.
     readonly Grid expandedHost = new() { Margin = new Thickness(16, 10, 44, 14) };
     readonly Grid expandedLayer = new() { Opacity = 0, IsHitTestVisible = false };
+    readonly ContentControl quickHost = new() { Margin = new Thickness(16, 10, 44, 14), Visibility = Visibility.Collapsed };
+    bool quickOpen;
     readonly TextBlock clock = new() { FontSize = 14, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
     readonly DispatcherTimer collapseTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     readonly DispatcherTimer watchTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    readonly DispatcherTimer pulseEnd = new() { Interval = TimeSpan.FromSeconds(2.5) };
     List<INotchModule> active = [];
     AppSettings s;
     HwndSource? source;
@@ -30,6 +33,7 @@ public sealed class NotchWindow : Window
 
     public event Action<string>? HotkeyFailed;
     public event Action? SettingsRequested;
+    public event Action<Func<AppSettings, AppSettings>>? SettingsChangeRequested;
 
     public NotchWindow(AppSettings settings, IReadOnlyDictionary<string, INotchModule> modules)
     {
@@ -44,11 +48,12 @@ public sealed class NotchWindow : Window
         ResizeMode = ResizeMode.NoResize;
         Foreground = Brushes.White;
 
-        var settingsButton = Ui.IconButton("", Strings.Settings, () => { Collapse(); SettingsRequested?.Invoke(); });
+        var settingsButton = Ui.IconButton("", Strings.QuickSettings, () => ShowQuick(!quickOpen));
         settingsButton.HorizontalAlignment = HorizontalAlignment.Right;
         settingsButton.VerticalAlignment = VerticalAlignment.Top;
         settingsButton.Margin = new Thickness(0, 8, 10, 0);
         expandedLayer.Children.Add(expandedHost);
+        expandedLayer.Children.Add(quickHost);
         expandedLayer.Children.Add(settingsButton);
         shell.Child = new Grid { Children = { compactHost, expandedLayer } };
         Content = shell;
@@ -65,6 +70,7 @@ public sealed class NotchWindow : Window
             collapseTimer.Stop();
             Collapse();
         };
+        pulseEnd.Tick += (_, _) => { pulseEnd.Stop(); if (!expanded) SetShellSize(false, animate: true); };
         watchTimer.Tick += (_, _) =>
         {
             clock.Text = DateTime.Now.ToString("HH:mm");
@@ -109,12 +115,13 @@ public sealed class NotchWindow : Window
         if (modulesChanged)
         {
             var wanted = s.Modules.Where(all.ContainsKey).Distinct().Select(id => all[id]).ToList();
-            foreach (var m in active.Except(wanted)) { m.Stop(); m.CompactChanged -= RefreshCompact; }
-            foreach (var m in wanted.Except(active)) { m.Start(); m.CompactChanged += RefreshCompact; }
+            foreach (var m in active.Except(wanted)) { m.Stop(); m.CompactChanged -= RefreshCompact; m.Attention -= Pulse; }
+            foreach (var m in wanted.Except(active)) { m.Start(); m.CompactChanged += RefreshCompact; m.Attention += Pulse; }
             active = wanted;
         }
         foreach (var m in active) m.OnSettingsChanged(s);
         if (modulesChanged) BuildExpanded();
+        if (quickOpen) ShowQuick(true); // refleja lo recién elegido
         RefreshCompact();
 
         Width = Math.Max(t.Width, t.ExpandedWidth);
@@ -141,6 +148,7 @@ public sealed class NotchWindow : Window
     {
         if (expanded) return;
         expanded = true;
+        if (quickOpen) ShowQuick(false); // se abre siempre en los módulos
         foreach (var m in active) m.OnExpandedChanged(true);
         SetShellSize(true, animate: true);
     }
@@ -151,6 +159,16 @@ public sealed class NotchWindow : Window
         expanded = false;
         foreach (var m in active) m.OnExpandedChanged(false);
         SetShellSize(false, animate: true);
+    }
+
+    void ShowQuick(bool open)
+    {
+        quickOpen = open;
+        quickHost.Content = open
+            ? new QuickSettings(s, all.Values, change => SettingsChangeRequested?.Invoke(change), () => { Collapse(); SettingsRequested?.Invoke(); })
+            : null;
+        quickHost.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        expandedHost.Visibility = open ? Visibility.Hidden : Visibility.Visible;
     }
 
     void BuildExpanded()
@@ -234,16 +252,30 @@ public sealed class NotchWindow : Window
         var t = s.Theme;
         var (w, h) = big ? (t.ExpandedWidth, t.ExpandedHeight) : (t.Width, t.Height);
         var d = animate ? TimeSpan.FromMilliseconds(t.AnimationMs) : TimeSpan.Zero;
-        // La animación necesita un valor de partida; Width/Height empiezan en NaN (auto).
-        shell.Width = w;
-        shell.Height = h;
-        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        shell.BeginAnimation(WidthProperty, new DoubleAnimation(w, d) { EasingFunction = ease });
-        shell.BeginAnimation(HeightProperty, new DoubleAnimation(h, d) { EasingFunction = ease });
+        AnimateShell(w, h, d);
         compactHost.BeginAnimation(OpacityProperty, new DoubleAnimation(big ? 0 : 1, d));
         expandedLayer.BeginAnimation(OpacityProperty, new DoubleAnimation(big ? 1 : 0, d));
         compactHost.IsHitTestVisible = !big;
         expandedLayer.IsHitTestVisible = big;
+    }
+
+    void AnimateShell(double w, double h, TimeSpan d)
+    {
+        // La animación necesita un valor de partida; Width/Height empiezan en NaN (auto).
+        if (double.IsNaN(shell.Width)) { shell.Width = w; shell.Height = h; }
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        shell.BeginAnimation(WidthProperty, new DoubleAnimation(w, d) { EasingFunction = ease });
+        shell.BeginAnimation(HeightProperty, new DoubleAnimation(h, d) { EasingFunction = ease });
+    }
+
+    /// <summary>Efecto "Dynamic Island": la notch cerrada crece un momento para que se note el aviso.</summary>
+    void Pulse()
+    {
+        if (expanded || !s.PulseOnEvents || Visibility != Visibility.Visible) return;
+        var t = s.Theme;
+        AnimateShell(Math.Min(t.Width + 120, Width), t.Height + 10, TimeSpan.FromMilliseconds(Math.Max(t.AnimationMs, 150)));
+        pulseEnd.Stop();
+        pulseEnd.Start();
     }
 
     void PlaceOnScreen()

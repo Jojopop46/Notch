@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -20,6 +20,7 @@ sealed class NotificationsModule : INotchModule
     public bool CompactUrgent => HasCompactContent;
     public bool KeepsOpen => false;
     public event Action? CompactChanged;
+    public event Action? Attention;
 
     const int MaxShown = 3; // las que caben en el alto por defecto
     readonly DispatcherTimer poll = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -28,12 +29,15 @@ sealed class NotificationsModule : INotchModule
     readonly TextBlock compactText = Ui.Text(size: 13, weight: FontWeights.SemiBold);
     readonly StackPanel list = new();
     readonly TextBlock message = Ui.Text(size: 12, color: Ui.Dim);
+    readonly Action<Func<AppSettings, AppSettings>> changeSettings;
+    string[] muted = [];
     UserNotificationListener? listener;
     DateTime popupUntil;
     bool busy;
 
-    public NotificationsModule()
+    public NotificationsModule(Action<Func<AppSettings, AppSettings>> changeSettings)
     {
+        this.changeSettings = changeSettings;
         compactText.MaxWidth = 300;
         var icon = Ui.Text(Icon, 12);
         icon.FontFamily = new FontFamily("Segoe MDL2 Assets");
@@ -80,7 +84,7 @@ sealed class NotificationsModule : INotchModule
         {
             var all = await listener.GetNotificationsAsync(NotificationKinds.Toast);
             var fresh = tracker.NewIds(all.Select(n => n.Id));
-            var latest = all.OrderByDescending(n => n.CreationTime).Take(MaxShown).ToList();
+            var latest = all.Where(n => !muted.Contains(AppName(n))).OrderByDescending(n => n.CreationTime).Take(MaxShown).ToList();
             Render(latest);
             var newest = latest.FirstOrDefault(n => fresh.Contains(n.Id));
             if (newest is not null && poll.IsEnabled) Popup(newest);
@@ -97,6 +101,23 @@ sealed class NotificationsModule : INotchModule
         popupEnd.Stop();
         popupEnd.Start();
         CompactChanged?.Invoke();
+        Attention?.Invoke();
+    }
+
+    public void OnSettingsChanged(AppSettings s)
+    {
+        if (muted.SequenceEqual(s.MutedApps)) return;
+        muted = s.MutedApps;
+        _ = Poll();
+    }
+
+    void Mute(string app) => changeSettings(x => x.MutedApps.Contains(app) ? x : x with { MutedApps = [.. x.MutedApps, app] });
+
+    /// <summary>Abre la app que envió el aviso (por su AppUserModelId, como hace el menú Inicio).</summary>
+    static void Open(UserNotification n)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $@"shell:AppsFolder\{n.AppInfo.AppUserModelId}")); }
+        catch (Exception) { /* app desinstalada o sin acceso directo: no se puede abrir */ }
     }
 
     void Render(List<UserNotification> items)
@@ -107,17 +128,25 @@ sealed class NotificationsModule : INotchModule
         {
             var (title, body) = Texts(n);
             var close = Ui.IconButton("", "Descartar", () => { listener?.RemoveNotification(n.Id); _ = Poll(); });
+            var app = AppName(n);
+            var mute = Ui.IconButton("", $"Silenciar {app}", () => Mute(app));
+            mute.IsEnabled = app.Length > 0;
             DockPanel.SetDock(close, Dock.Right);
+            DockPanel.SetDock(mute, Dock.Right);
             var text = new StackPanel
             {
+                Cursor = System.Windows.Input.Cursors.Hand,
+                Background = Brushes.Transparent, // todo el texto recibe el clic
+                ToolTip = $"Abrir {app}",
                 Children =
                 {
-                    Ui.Text($"{AppName(n)} · {n.CreationTime.LocalDateTime:HH:mm}", 11, color: Ui.Dim),
+                    Ui.Text($"{app} · {n.CreationTime.LocalDateTime:HH:mm}", 11, color: Ui.Dim),
                     Ui.Text(title, 12, FontWeights.SemiBold),
                 },
             };
             if (body.Length > 0) text.Children.Add(Ui.Text(body, 12, color: Ui.Dim));
-            list.Children.Add(new DockPanel { Margin = new Thickness(0, 8, 0, 0), Children = { close, text } });
+            text.MouseLeftButtonUp += (_, _) => Open(n);
+            list.Children.Add(new DockPanel { Margin = new Thickness(0, 8, 0, 0), Children = { close, mute, text } });
         }
     }
 

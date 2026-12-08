@@ -4,11 +4,12 @@ public record AppSettings(
     Theme Theme, int MonitorIndex, double OffsetX, string[] Modules,
     bool OpenOnHover, string Hotkey, string City, double Latitude, double Longitude,
     bool Fahrenheit, bool HideInFullscreen, bool StartWithWindows, string Layout = "auto",
-    int PomodoroWork = 25, int PomodoroBreak = 5)
+    int PomodoroWork = 25, int PomodoroBreak = 5,
+    bool PulseOnEvents = true, string[] MutedApps = null!)
 {
     public static AppSettings Default { get; } = new(
         Theme.Default, 0, 0, ["music", "weather", "notes"],
-        true, "Ctrl+Alt+N", "", 0, 0, false, true, false, "auto", 25, 5);
+        true, "Ctrl+Alt+N", "", 0, 0, false, true, false, "auto", 25, 5, true, []);
 
     static int Minutes(int v, int fallback) => v <= 0 ? fallback : Math.Min(v, 180);
 
@@ -22,6 +23,7 @@ public record AppSettings(
         Layout = NotchLayout.All.Contains(Layout) ? Layout : "auto",
         PomodoroWork = Minutes(PomodoroWork, 25),
         PomodoroBreak = Minutes(PomodoroBreak, 5),
+        MutedApps = MutedApps ?? [],
     };
 
     // Los records comparan arrays por referencia; Modules se compara por contenido.
@@ -31,7 +33,8 @@ public record AppSettings(
         && City == o.City && Latitude == o.Latitude && Longitude == o.Longitude
         && Fahrenheit == o.Fahrenheit && HideInFullscreen == o.HideInFullscreen
         && StartWithWindows == o.StartWithWindows && Layout == o.Layout
-        && PomodoroWork == o.PomodoroWork && PomodoroBreak == o.PomodoroBreak;
+        && PomodoroWork == o.PomodoroWork && PomodoroBreak == o.PomodoroBreak
+        && PulseOnEvents == o.PulseOnEvents && (MutedApps ?? []).SequenceEqual(o.MutedApps ?? []);
 
     public override int GetHashCode() => HashCode.Combine(Theme, City, Hotkey, Modules.Length);
 }

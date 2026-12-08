@@ -5,6 +5,7 @@ static class Strings
 {
     public const string AppName = "Notch";
     public const string Settings = "Ajustes";
+    public const string QuickSettings = "Ajustes rápidos";
     public const string Pause = "Pausar";
     public const string Show = "Mostrar";
     public const string StartWithWindows = "Iniciar con Windows";

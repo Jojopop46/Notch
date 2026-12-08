@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using Notch.Core;
 
 namespace Notch;
@@ -19,6 +19,8 @@ public interface INotchModule
     bool KeepsOpen { get; }
     /// <summary>Se dispara cuando cambia HasCompactContent.</summary>
     event Action? CompactChanged;
+    /// <summary>Algo merece un vistazo (canción nueva, fin de Pomodoro, notificación): la notch cerrada crece un momento.</summary>
+    event Action? Attention { add { } remove { } }
     void Start();
     void Stop();
     void OnSettingsChanged(AppSettings s) { }

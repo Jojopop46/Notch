@@ -1,4 +1,4 @@
-using System.Media;
+﻿using System.Media;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -17,6 +17,7 @@ sealed class PomodoroModule : INotchModule
     public bool CompactUrgent => timer.Running;
     public bool KeepsOpen => false;
     public event Action? CompactChanged;
+    public event Action? Attention;
 
     readonly Pomodoro timer = new(25, 5);
     readonly DispatcherTimer tick = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -50,8 +51,9 @@ sealed class PomodoroModule : INotchModule
         };
         tick.Tick += (_, _) =>
         {
-            if (timer.Update(DateTime.Now)) SystemSounds.Exclamation.Play();
+            var phaseEnded = timer.Update(DateTime.Now);
             Changed();
+            if (phaseEnded) { SystemSounds.Exclamation.Play(); Attention?.Invoke(); }
         };
         Render();
     }

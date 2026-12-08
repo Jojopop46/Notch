@@ -48,6 +48,9 @@ public sealed class SettingsWindow : Window
         save(s);
     }
 
+    /// <summary>Los ajustes cambiaron desde la notch (ajustes rápidos): mostrar los nuevos valores.</summary>
+    public void Reload(AppSettings settings) { s = settings; Build(); }
+
     void UpdateTheme(Func<Theme, Theme> change) => Update(x => x with { Theme = change(x.Theme) });
 
     void Build()
@@ -228,7 +231,7 @@ public sealed class SettingsWindow : Window
             hint.Text = ok ? "Atajo guardado." : "Otra app ya usa ese atajo; prueba otro. La notch sigue abriéndose con el mouse o un clic.";
             hint.Foreground = ok ? Brushes.Gray : Brushes.Red;
         };
-        return new StackPanel
+        var panel = new StackPanel
         {
             Children =
             {
@@ -237,8 +240,20 @@ public sealed class SettingsWindow : Window
                 hint,
                 Check("Ocultar en pantalla completa (juegos, videos)", s.HideInFullscreen, v => Update(x => x with { HideInFullscreen = v })),
                 Check(Strings.StartWithWindows, Startup.IsEnabled(), v => { Startup.Set(v); Update(x => x with { StartWithWindows = v }); }),
+                Check("Agrandar la notch con cada aviso (canción, Pomodoro, notificación)", s.PulseOnEvents, v => Update(x => x with { PulseOnEvents = v })),
+                new TextBlock { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 4), Text = "Apps silenciadas en Notificaciones" },
             },
         };
+        if (s.MutedApps.Length == 0)
+            panel.Children.Add(new TextBlock { Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap, Text = "Ninguna. Silencia una app desde su notificación en la notch." });
+        foreach (var app in s.MutedApps)
+        {
+            var unmute = new Button { Content = "Quitar", Padding = new Thickness(10, 1, 10, 1) };
+            unmute.Click += (_, _) => { Update(x => x with { MutedApps = x.MutedApps.Where(a => a != app).ToArray() }); Build(); };
+            DockPanel.SetDock(unmute, Dock.Right);
+            panel.Children.Add(new DockPanel { Margin = new Thickness(0, 2, 0, 2), Children = { unmute, new TextBlock { Text = app, VerticalAlignment = VerticalAlignment.Center } } });
+        }
+        return panel;
     }
 
     UIElement WeatherPage()
@@ -324,10 +339,15 @@ public sealed class SettingsWindow : Window
             }
         };
         reset.Click += (_, _) => { Update(x => x with { Theme = Theme.Default }); Build(); };
+        var gallery = new WrapPanel { Margin = new Thickness(0, 6, 0, 16) };
+        foreach (var p in ThemePreset.All)
+            gallery.Children.Add(Ui.PresetCard(p, p.Matches(s.Theme), Brushes.Black, () => { Update(x => x with { Theme = p.Apply(x.Theme) }); Build(); }));
         return new StackPanel
         {
             Children =
             {
+                new TextBlock { FontWeight = FontWeights.SemiBold, Text = "Galería (cambia colores y esquinas; conserva tamaños y fuente)" },
+                gallery,
                 new TextBlock { TextWrapping = TextWrapping.Wrap, Text = "Un tema es un archivo .json con tamaño, colores, fuente y animación. Expórtalo para compartirlo; importa los de otras personas." },
                 new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0), Children = { export, import, reset } },
                 status,

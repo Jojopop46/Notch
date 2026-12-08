@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Notch.Core;
@@ -55,6 +55,7 @@ public partial class App : Application
             var modules = CreateModules().ToDictionary(m => m.Id);
             notch = new NotchWindow(settings, modules);
             notch.SettingsRequested += OpenSettings;
+            notch.SettingsChangeRequested += ChangeFromNotch;
             tray = new Tray(OpenSettings, p => notch.SetPaused(p), () => Shutdown());
             notch.HotkeyFailed += key => tray.Balloon(string.Format(Strings.HotkeyTaken, key));
             notch.Show();
@@ -95,7 +96,7 @@ public partial class App : Application
     IEnumerable<INotchModule> CreateModules() =>
         [new Modules.MusicModule(), new Modules.WeatherModule(Http), new Modules.NotesModule(),
          new Modules.PomodoroModule(), new Modules.SystemModule(),
-         new Modules.NotificationsModule()];
+         new Modules.NotificationsModule(ChangeFromNotch)];
 
     SettingsWindow? settingsWindow;
 
@@ -117,6 +118,14 @@ public partial class App : Application
         notch?.ApplySettings(s);
         saveTimer.Stop();
         saveTimer.Start();
+    }
+
+    /// <summary>Cambio hecho desde la notch (ajustes rápidos, silenciar una app): se aplica y, si Ajustes está abierto, se refresca.</summary>
+    void ChangeFromNotch(Func<AppSettings, AppSettings> change)
+    {
+        var next = change(settings);
+        SaveSettings(next);
+        settingsWindow?.Reload(next);
     }
 
     void FlushSettings()

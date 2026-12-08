@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -21,6 +21,8 @@ sealed class MusicModule : INotchModule
     public bool HasCompactContent { get; private set; }
     public bool KeepsOpen => false;
     public event Action? CompactChanged;
+    public event Action? Attention;
+    string? lastTrack; // null hasta la primera canción: al arrancar no se anima
 
     readonly Dispatcher ui = Application.Current.Dispatcher;
     readonly DispatcherTimer progressTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -152,6 +154,9 @@ sealed class MusicModule : INotchModule
             art.Source = compactArt.Source = img;
             compactArt.Visibility = img is null ? Visibility.Collapsed : Visibility.Visible;
             SetHasCompact(!string.IsNullOrWhiteSpace(p.Title));
+            var track = $"{p.Title}|{p.Artist}";
+            if (!string.IsNullOrWhiteSpace(p.Title) && lastTrack is not null && track != lastTrack) Attention?.Invoke();
+            lastTrack = track;
         }
         catch (Exception) { SetEmpty(); } // la app de música se cerró a mitad de la llamada
     }
