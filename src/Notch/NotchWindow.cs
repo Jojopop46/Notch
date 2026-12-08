@@ -1,0 +1,212 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using Notch.Core;
+using Screen = System.Windows.Forms.Screen;
+
+namespace Notch;
+
+/// <summary>La notch: píldora compacta arriba al centro que se expande con hover o atajo.</summary>
+public sealed class NotchWindow : Window
+{
+    const int HotkeyId = 0x4E43;
+
+    readonly IReadOnlyDictionary<string, INotchModule> all;
+    readonly Border shell = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, ClipToBounds = true };
+    readonly Grid compactHost = new();
+    readonly Grid expandedHost = new() { Margin = new Thickness(16, 10, 16, 14), Opacity = 0 };
+    readonly TextBlock clock = new() { FontSize = 14, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+    readonly DispatcherTimer collapseTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    readonly DispatcherTimer watchTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    List<INotchModule> active = [];
+    AppSettings s;
+    HwndSource? source;
+    bool expanded, paused;
+
+    public event Action<string>? HotkeyFailed;
+
+    public NotchWindow(AppSettings settings, IReadOnlyDictionary<string, INotchModule> modules)
+    {
+        s = settings;
+        all = modules;
+        WindowStyle = WindowStyle.None;
+        AllowsTransparency = true;
+        Background = Brushes.Transparent;
+        Topmost = true;
+        ShowInTaskbar = false;
+        ShowActivated = false;
+        ResizeMode = ResizeMode.NoResize;
+        Foreground = Brushes.White;
+
+        shell.Child = new Grid { Children = { compactHost, expandedHost } };
+        Content = shell;
+
+        shell.MouseEnter += (_, _) => { collapseTimer.Stop(); if (s.OpenOnHover) Expand(); };
+        shell.MouseLeave += (_, _) => collapseTimer.Start();
+        Deactivated += (_, _) => collapseTimer.Start();
+        collapseTimer.Tick += (_, _) =>
+        {
+            if (shell.IsMouseOver || active.Any(m => m.KeepsOpen)) return; // reintenta en el siguiente tick
+            collapseTimer.Stop();
+            Collapse();
+        };
+        watchTimer.Tick += (_, _) =>
+        {
+            clock.Text = DateTime.Now.ToString("HH:mm");
+            UpdateVisibility();
+        };
+
+        SourceInitialized += (_, _) =>
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+            Win32.MakeToolWindow(hwnd);
+            source = HwndSource.FromHwnd(hwnd);
+            source.AddHook(WndProc);
+            RegisterHotkey();
+        };
+        Loaded += (_, _) => { ApplySettings(s); watchTimer.Start(); clock.Text = DateTime.Now.ToString("HH:mm"); };
+        Closed += (_, _) =>
+        {
+            if (source is not null) Win32.UnregisterHotKey(source.Handle, HotkeyId);
+            foreach (var m in active) m.Stop();
+        };
+    }
+
+    public void ApplySettings(AppSettings settings)
+    {
+        var hotkeyChanged = settings.Hotkey != s.Hotkey;
+        s = settings;
+        var t = s.Theme;
+
+        FontFamily = new FontFamily(t.FontFamily);
+        var bg = (SolidColorBrush)new BrushConverter().ConvertFromString(t.Background)!;
+        bg.Opacity = t.Opacity;
+        shell.Background = bg;
+        shell.CornerRadius = new CornerRadius(0, 0, t.CornerRadius, t.CornerRadius);
+        Resources["Accent"] = new BrushConverter().ConvertFromString(t.Accent);
+
+        // Módulos: se arrancan/paran según la lista y el orden de los ajustes.
+        var wanted = s.Modules.Where(all.ContainsKey).Distinct().Select(id => all[id]).ToList();
+        foreach (var m in active.Except(wanted)) { m.Stop(); m.CompactChanged -= RefreshCompact; }
+        foreach (var m in wanted.Except(active)) { m.Start(); m.CompactChanged += RefreshCompact; }
+        active = wanted;
+        foreach (var m in active) m.OnSettingsChanged(s);
+        BuildExpanded();
+        RefreshCompact();
+
+        Width = Math.Max(t.Width, t.ExpandedWidth);
+        Height = Math.Max(t.Height, t.ExpandedHeight);
+        PlaceOnScreen();
+        SetShellSize(expanded, animate: false);
+        if (hotkeyChanged) RegisterHotkey();
+        UpdateVisibility();
+    }
+
+    public void SetPaused(bool p) { paused = p; UpdateVisibility(); }
+
+    public void Expand()
+    {
+        if (expanded) return;
+        expanded = true;
+        foreach (var m in active) m.OnExpandedChanged(true);
+        SetShellSize(true, animate: true);
+    }
+
+    public void Collapse()
+    {
+        if (!expanded) return;
+        expanded = false;
+        foreach (var m in active) m.OnExpandedChanged(false);
+        SetShellSize(false, animate: true);
+    }
+
+    void BuildExpanded()
+    {
+        expandedHost.Children.Clear();
+        expandedHost.ColumnDefinitions.Clear();
+        for (var i = 0; i < active.Count; i++)
+        {
+            if (i > 0)
+            {
+                expandedHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1) });
+                var sep = new Border { Background = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), Margin = new Thickness(0, 6, 0, 6) };
+                Grid.SetColumn(sep, expandedHost.ColumnDefinitions.Count - 1);
+                expandedHost.Children.Add(sep);
+            }
+            expandedHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            var view = active[i].Expanded;
+            (LogicalTreeHelper.GetParent(view) as Panel)?.Children.Remove(view);
+            if (view is FrameworkElement fe) fe.Margin = new Thickness(i == 0 ? 0 : 12, 0, i == active.Count - 1 ? 0 : 12, 0);
+            Grid.SetColumn(view, expandedHost.ColumnDefinitions.Count - 1);
+            expandedHost.Children.Add(view);
+        }
+    }
+
+    void RefreshCompact()
+    {
+        var first = active.FirstOrDefault(m => m.HasCompactContent);
+        UIElement content = first?.Compact ?? clock;
+        if (compactHost.Children.Count == 1 && compactHost.Children[0] == content) return;
+        compactHost.Children.Clear();
+        (LogicalTreeHelper.GetParent(content) as Panel)?.Children.Remove(content);
+        compactHost.Children.Add(content);
+    }
+
+    void SetShellSize(bool big, bool animate)
+    {
+        var t = s.Theme;
+        var (w, h) = big ? (t.ExpandedWidth, t.ExpandedHeight) : (t.Width, t.Height);
+        var d = animate ? TimeSpan.FromMilliseconds(t.AnimationMs) : TimeSpan.Zero;
+        // La animación necesita un valor de partida; Width/Height empiezan en NaN (auto).
+        shell.Width = w;
+        shell.Height = h;
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        shell.BeginAnimation(WidthProperty, new DoubleAnimation(w, d) { EasingFunction = ease });
+        shell.BeginAnimation(HeightProperty, new DoubleAnimation(h, d) { EasingFunction = ease });
+        compactHost.BeginAnimation(OpacityProperty, new DoubleAnimation(big ? 0 : 1, d));
+        expandedHost.BeginAnimation(OpacityProperty, new DoubleAnimation(big ? 1 : 0, d));
+        compactHost.IsHitTestVisible = !big;
+        expandedHost.IsHitTestVisible = big;
+    }
+
+    void PlaceOnScreen()
+    {
+        var screens = Screen.AllScreens;
+        var screen = screens[ScreenPicker.Pick(s.MonitorIndex, screens.Length)];
+        // shortcut: usa el DPI de la ventana actual; con monitores de DPI distinto puede quedar desplazada hasta moverla una vez.
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var b = screen.Bounds;
+        Left = b.Left / scale + (b.Width / scale - Width) / 2 + s.OffsetX;
+        Top = b.Top / scale;
+    }
+
+    void UpdateVisibility()
+    {
+        var hide = paused || (s.HideInFullscreen && Win32.IsFullscreenAppRunning());
+        if (hide && IsVisible) Hide();
+        else if (!hide && !IsVisible) Show();
+    }
+
+    void RegisterHotkey()
+    {
+        if (source is null) return;
+        Win32.UnregisterHotKey(source.Handle, HotkeyId);
+        var parsed = Win32.ParseHotkey(s.Hotkey);
+        if (parsed is null || !Win32.RegisterHotKey(source.Handle, HotkeyId, parsed.Value.Mods, parsed.Value.Vk))
+            HotkeyFailed?.Invoke(s.Hotkey);
+    }
+
+    IntPtr WndProc(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled)
+    {
+        if (msg == Win32.WM_HOTKEY && w.ToInt32() == HotkeyId)
+        {
+            handled = true;
+            if (expanded) Collapse();
+            else { Expand(); Activate(); }
+        }
+        return IntPtr.Zero;
+    }
+}
