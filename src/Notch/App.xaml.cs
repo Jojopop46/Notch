@@ -14,22 +14,36 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        DispatcherUnhandledException += (_, ex) =>
-        {
-            File.AppendAllText(Path.Combine(Paths.Root, "error.log"), $"[{DateTime.Now:s}] {ex.Exception}\n\n");
-            ex.Handled = true; // un fallo en un módulo no debe tumbar toda la notch
-        };
         single = new Mutex(true, "Notch.SingleInstance", out var first);
         if (!first) { Shutdown(); return; }
 
-        settings = JsonStore.Load(Paths.Settings, AppSettings.Default).Normalize();
+        try
+        {
+            settings = JsonStore.Load(Paths.Settings, AppSettings.Default).Normalize();
+            var modules = CreateModules().ToDictionary(m => m.Id);
+            notch = new NotchWindow(settings, modules);
+            tray = new Tray(OpenSettings, p => notch.SetPaused(p), () => Shutdown());
+            notch.HotkeyFailed += key => tray.Balloon(string.Format(Strings.HotkeyTaken, key));
+            notch.Show();
+            if (e.Args.Contains("--settings")) OpenSettings();
+        }
+        catch (Exception ex)
+        {
+            // Sin esto quedaría un proceso vivo, sin interfaz y con el mutex tomado.
+            Log(ex);
+            MessageBox.Show($"Notch no pudo iniciar:\n{ex.Message}\n\nDetalles en {Path.Combine(Paths.Root, "error.log")}", Strings.AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown();
+            return;
+        }
 
-        var modules = CreateModules().ToDictionary(m => m.Id);
-        notch = new NotchWindow(settings, modules);
-        tray = new Tray(OpenSettings, p => notch.SetPaused(p), () => Shutdown());
-        notch.HotkeyFailed += key => tray.Balloon(string.Format(Strings.HotkeyTaken, key));
-        notch.Show();
-        if (e.Args.Contains("--settings")) OpenSettings();
+        // Ya arrancada: un fallo en un módulo se registra y no tumba toda la notch.
+        DispatcherUnhandledException += (_, ex) => { Log(ex.Exception); ex.Handled = true; };
+    }
+
+    static void Log(Exception ex)
+    {
+        try { File.AppendAllText(Path.Combine(Paths.Root, "error.log"), $"[{DateTime.Now:s}] {ex}\n\n"); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     static readonly System.Net.Http.HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
@@ -43,7 +57,7 @@ public partial class App : Application
     {
         if (settingsWindow is null)
         {
-            settingsWindow = new SettingsWindow(settings, SaveSettings, Http);
+            settingsWindow = new SettingsWindow(settings, SaveSettings, Http, () => notch?.HotkeyRegistered == true);
             settingsWindow.Closed += (_, _) => settingsWindow = null;
             settingsWindow.Show();
         }

@@ -46,6 +46,9 @@ public sealed class NotchWindow : Window
 
         shell.MouseEnter += (_, _) => { collapseTimer.Stop(); if (s.OpenOnHover) Expand(); };
         shell.MouseLeave += (_, _) => collapseTimer.Start();
+        // Clic también abre: es la vía que queda si el hover está apagado y el atajo ocupado.
+        shell.MouseLeftButtonDown += (_, _) => { if (!expanded) { Expand(); collapseTimer.Start(); } };
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         Deactivated += (_, _) => collapseTimer.Start();
         collapseTimer.Tick += (_, _) =>
         {
@@ -70,6 +73,7 @@ public sealed class NotchWindow : Window
         Loaded += (_, _) => { ApplySettings(s); watchTimer.Start(); clock.Text = DateTime.Now.ToString("HH:mm"); };
         Closed += (_, _) =>
         {
+            Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
             if (source is not null) Win32.UnregisterHotKey(source.Handle, HotkeyId);
             foreach (var m in active) m.Stop();
         };
@@ -104,11 +108,14 @@ public sealed class NotchWindow : Window
         UpdateVisibility();
     }
 
+    // Monitor conectado/desconectado, dock, cambio de resolución: recolocar.
+    void OnDisplayChanged(object? sender, EventArgs e) => Dispatcher.BeginInvoke(PlaceOnScreen);
+
     // Un color mal escrito a mano en settings.json no debe dejar la notch sin dibujar.
     static Color ParseColor(string text, Color fallback)
     {
         try { return (Color)ColorConverter.ConvertFromString(text); }
-        catch (FormatException) { return fallback; }
+        catch (Exception e) when (e is FormatException or NotSupportedException or ArgumentException) { return fallback; }
     }
 
     public void SetPaused(bool p) { paused = p; UpdateVisibility(); }
@@ -181,7 +188,7 @@ public sealed class NotchWindow : Window
     void PlaceOnScreen()
     {
         var screens = Screen.AllScreens;
-        var screen = screens[ScreenPicker.Pick(s.MonitorIndex, screens.Length)];
+        var screen = screens[ScreenPicker.Pick(s.MonitorIndex, screens.Length, PrimaryIndex(screens))];
         // shortcut: usa el DPI de la ventana actual; con monitores de DPI distinto puede quedar desplazada hasta moverla una vez.
         var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
         var b = screen.Bounds;
@@ -189,10 +196,14 @@ public sealed class NotchWindow : Window
         Top = b.Top / scale;
     }
 
+    public static int PrimaryIndex(Screen[] screens) => Math.Max(0, Array.FindIndex(screens, x => x.Primary));
+
+    public bool HotkeyRegistered { get; private set; }
+
     void UpdateVisibility()
     {
-        var hide = paused || (s.HideInFullscreen && Win32.IsFullscreenAppRunning());
-        if (hide && IsVisible) Hide();
+        var hide = paused || (s.HideInFullscreen && source is not null && Win32.IsFullscreenAppRunning(source.Handle));
+        if (hide && IsVisible) { Collapse(); collapseTimer.Stop(); Hide(); } // nunca reaparecer abierta
         else if (!hide && !IsVisible) Show();
     }
 
@@ -201,8 +212,8 @@ public sealed class NotchWindow : Window
         if (source is null) return;
         Win32.UnregisterHotKey(source.Handle, HotkeyId);
         var parsed = Win32.ParseHotkey(s.Hotkey);
-        if (parsed is null || !Win32.RegisterHotKey(source.Handle, HotkeyId, parsed.Value.Mods, parsed.Value.Vk))
-            HotkeyFailed?.Invoke(s.Hotkey);
+        HotkeyRegistered = parsed is not null && Win32.RegisterHotKey(source.Handle, HotkeyId, parsed.Value.Mods, parsed.Value.Vk);
+        if (!HotkeyRegistered) HotkeyFailed?.Invoke(s.Hotkey);
     }
 
     IntPtr WndProc(IntPtr hwnd, int msg, IntPtr w, IntPtr l, ref bool handled)
@@ -210,6 +221,7 @@ public sealed class NotchWindow : Window
         if (msg == Win32.WM_HOTKEY && w.ToInt32() == HotkeyId)
         {
             handled = true;
+            if (!IsVisible) return IntPtr.Zero; // oculta (pausa o pantalla completa): abrirla la dejaría atascada abierta
             if (expanded) Collapse();
             else { Expand(); Activate(); }
         }

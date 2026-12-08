@@ -27,7 +27,7 @@ public class SettingsTests : IDisposable
     {
         File.WriteAllText(P("s.json"), "{oops");
         Assert.Equal(AppSettings.Default, JsonStore.Load(P("s.json"), AppSettings.Default));
-        Assert.True(File.Exists(P("s.bad.json")));
+        Assert.Single(Directory.GetFiles(dir, "s.bad-*.json"));
     }
 
     [Fact]
@@ -65,8 +65,41 @@ public class SettingsTests : IDisposable
     [Fact]
     public void ScreenPicker_OutOfRange_ReturnsPrimary()
     {
-        Assert.Equal(0, ScreenPicker.Pick(3, 1));
-        Assert.Equal(0, ScreenPicker.Pick(-1, 2));
-        Assert.Equal(1, ScreenPicker.Pick(1, 2));
+        Assert.Equal(0, ScreenPicker.Pick(3, 1, primary: 0));
+        Assert.Equal(1, ScreenPicker.Pick(-1, 2, primary: 1)); // el principal no siempre es el índice 0
+        Assert.Equal(2, ScreenPicker.Pick(5, 3, primary: 2));
+        Assert.Equal(1, ScreenPicker.Pick(1, 2, primary: 0));
+    }
+
+    [Fact]
+    public void Load_LockedFile_ReturnsDefaultWithoutThrowing()
+    {
+        File.WriteAllText(P("s.json"), "{}");
+        using var lockIt = new FileStream(P("s.json"), FileMode.Open, FileAccess.Read, FileShare.None);
+        Assert.Equal(AppSettings.Default, JsonStore.Load(P("s.json"), AppSettings.Default));
+    }
+
+    [Fact]
+    public void Normalize_InvalidThemeValues_FallBackToUsableValues()
+    {
+        File.WriteAllText(P("s.json"), "{\"Theme\":{\"Width\":0,\"CornerRadius\":-5,\"Opacity\":0}}");
+        var t = JsonStore.Load(P("s.json"), AppSettings.Default).Normalize().Theme;
+        Assert.Equal(Theme.Default.Width, t.Width);
+        Assert.Equal(Theme.Default.Height, t.Height);
+        Assert.Equal(Theme.Default.ExpandedWidth, t.ExpandedWidth);
+        Assert.Equal(0, t.CornerRadius);
+        Assert.Equal(Theme.Default.Opacity, t.Opacity);
+        Assert.Equal(Theme.Default.FontFamily, t.FontFamily);
+        Assert.Equal(Theme.Default.Background, t.Background);
+        Assert.Equal(Theme.Default.Accent, t.Accent);
+    }
+
+    [Fact]
+    public void ThemeImport_InvalidNumbers_AreSanitized()
+    {
+        File.WriteAllText(P("t.json"), System.Text.Json.JsonSerializer.Serialize(Theme.Default with { Width = -10, AnimationMs = 999999 }));
+        var t = ThemeFile.Import(P("t.json"));
+        Assert.Equal(Theme.Default.Width, t.Width);
+        Assert.Equal(2000, t.AnimationMs);
     }
 }

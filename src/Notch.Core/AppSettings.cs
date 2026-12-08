@@ -12,7 +12,7 @@ public record AppSettings(
     /// <summary>Rellena con valores por defecto los campos que faltan en ajustes de versiones anteriores.</summary>
     public AppSettings Normalize() => this with
     {
-        Theme = Theme ?? Theme.Default,
+        Theme = (Theme ?? Theme.Default).Sanitize(),
         Modules = Modules ?? Default.Modules,
         Hotkey = string.IsNullOrWhiteSpace(Hotkey) ? Default.Hotkey : Hotkey,
         City = City ?? "",

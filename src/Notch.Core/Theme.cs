@@ -10,6 +10,22 @@ public record Theme(
 {
     public static Theme Default { get; } =
         new(360, 36, 680, 250, 18, "#000000", 1.0, "#4F8CFF", "Segoe UI Variable", 220);
+
+    /// <summary>Corrige valores que dejarían la notch invisible o harían fallar WPF (ceros, negativos, nulos).</summary>
+    public Theme Sanitize()
+    {
+        var d = Default;
+        static double Pos(double v, double min, double fallback) => double.IsFinite(v) && v >= min ? v : fallback;
+        return new Theme(
+            Pos(Width, 100, d.Width), Pos(Height, 16, d.Height),
+            Pos(ExpandedWidth, 200, d.ExpandedWidth), Pos(ExpandedHeight, 100, d.ExpandedHeight),
+            double.IsFinite(CornerRadius) ? Math.Clamp(CornerRadius, 0, 100) : d.CornerRadius,
+            string.IsNullOrWhiteSpace(Background) ? d.Background : Background,
+            double.IsFinite(Opacity) && Opacity > 0 ? Math.Min(Opacity, 1) : d.Opacity,
+            string.IsNullOrWhiteSpace(Accent) ? d.Accent : Accent,
+            string.IsNullOrWhiteSpace(FontFamily) ? d.FontFamily : FontFamily,
+            Math.Clamp(AnimationMs, 0, 2000));
+    }
 }
 
 public static class ThemeFile
@@ -29,8 +45,8 @@ public static class ThemeFile
     {
         try
         {
-            return JsonSerializer.Deserialize<Theme>(File.ReadAllText(path), Strict)
-                ?? throw new InvalidDataException("Tema vacío");
+            return (JsonSerializer.Deserialize<Theme>(File.ReadAllText(path), Strict)
+                ?? throw new InvalidDataException("Tema vacío")).Sanitize();
         }
         catch (JsonException e)
         {

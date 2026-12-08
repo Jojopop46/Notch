@@ -16,8 +16,13 @@ public static class JsonStore
         }
         catch (JsonException)
         {
-            File.Copy(path, Path.ChangeExtension(path, ".bad.json"), overwrite: true);
+            try { File.Copy(path, Path.ChangeExtension(path, $".bad-{DateTime.Now:yyyyMMddHHmmss}.json"), overwrite: true); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
             return fallback;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return fallback; // archivo bloqueado o sin permiso: arrancar igual con valores por defecto
         }
     }
 

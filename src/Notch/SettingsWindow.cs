@@ -22,10 +22,13 @@ public sealed class SettingsWindow : Window
     readonly TabControl tabs = new() { Margin = new Thickness(10) };
     bool loading;
 
-    public SettingsWindow(AppSettings settings, Action<AppSettings> save, HttpClient http)
+    readonly Func<bool> hotkeyRegistered;
+
+    public SettingsWindow(AppSettings settings, Action<AppSettings> save, HttpClient http, Func<bool> hotkeyRegistered)
     {
         s = settings;
         this.save = save;
+        this.hotkeyRegistered = hotkeyRegistered;
         weather = new WeatherService(http, Paths.WeatherCache);
         Title = $"{Strings.AppName} — {Strings.Settings}";
         Width = 520;
@@ -93,9 +96,12 @@ public sealed class SettingsWindow : Window
                 box.ClearValue(Border.BorderBrushProperty);
                 changed(box.Text);
             }
-            catch (FormatException) { box.BorderBrush = Brushes.Red; } // se ignora hasta que sea un color válido
+            catch (Exception e) when (e is FormatException or NotSupportedException or ArgumentException)
+            {
+                box.BorderBrush = Brushes.Red; // se ignora hasta que sea un color válido
+            }
         }
-        swatch.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(value));
+        Paint(); // un color inválido en settings.json no debe impedir abrir Ajustes
         box.TextChanged += (_, _) => Paint();
         var d = new DockPanel { Children = { swatch, box } };
         DockPanel.SetDock(swatch, Dock.Right);
@@ -138,7 +144,7 @@ public sealed class SettingsWindow : Window
         var monitor = new ComboBox
         {
             ItemsSource = screens.Select((sc, i) => $"{i + 1}: {sc.Bounds.Width}×{sc.Bounds.Height}{(sc.Primary ? " (principal)" : "")}").ToList(),
-            SelectedIndex = ScreenPicker.Pick(s.MonitorIndex, screens.Length),
+            SelectedIndex = ScreenPicker.Pick(s.MonitorIndex, screens.Length, NotchWindow.PrimaryIndex(screens)),
         };
         monitor.SelectionChanged += (_, _) => Update(x => x with { MonitorIndex = monitor.SelectedIndex });
         return new StackPanel
@@ -191,9 +197,10 @@ public sealed class SettingsWindow : Window
         hotkey.LostFocus += (_, _) =>
         {
             if (Win32.ParseHotkey(hotkey.Text) is null) { hint.Text = "Atajo no válido: usa al menos un modificador y una tecla."; hint.Foreground = Brushes.Red; return; }
-            hint.Text = "Atajo guardado.";
-            hint.Foreground = Brushes.Gray;
             Update(x => x with { Hotkey = hotkey.Text.Trim() });
+            var ok = hotkeyRegistered();
+            hint.Text = ok ? "Atajo guardado." : "Otra app ya usa ese atajo; prueba otro. La notch sigue abriéndose con el mouse o un clic.";
+            hint.Foreground = ok ? Brushes.Gray : Brushes.Red;
         };
         return new StackPanel
         {

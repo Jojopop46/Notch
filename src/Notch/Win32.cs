@@ -6,7 +6,8 @@ namespace Notch;
 static class Win32
 {
     public const int WM_HOTKEY = 0x0312;
-    const int GWL_EXSTYLE = -20, WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000;
+    const long WS_CAPTION = 0xC00000;
+    const int GWL_STYLE = -16, GWL_EXSTYLE = -20, WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000;
     const uint MOD_ALT = 1, MOD_CONTROL = 2, MOD_SHIFT = 4, MOD_WIN = 8, MOD_NOREPEAT = 0x4000;
 
     [DllImport("user32.dll", SetLastError = true)]
@@ -55,7 +56,7 @@ static class Win32
     struct MONITORINFO { public int Size; public RECT Monitor, Work; public uint Flags; }
 
     /// <summary>True si hay un juego/presentación (D3D, modo presentación) o la ventana activa cubre todo su monitor (video, F11).</summary>
-    public static bool IsFullscreenAppRunning()
+    public static bool IsFullscreenAppRunning(IntPtr notchHwnd)
     {
         // QUNS_BUSY (2) no se usa: Windows lo devuelve también sin pantalla completa (p. ej. con "No molestar").
         if (SHQueryUserNotificationState(out var s) == 0 && s is 3 or 4) return true;
@@ -68,8 +69,13 @@ static class Win32
         GetClassName(fg, cls, cls.Capacity);
         if (cls.ToString() is "Progman" or "WorkerW" or "Shell_TrayWnd") return false; // escritorio y barra de tareas
 
+        // Una ventana maximizada conserva su barra de título; la pantalla completa real (video, F11, juegos) no.
+        if (((long)GetWindowLongPtr(fg, GWL_STYLE) & WS_CAPTION) == WS_CAPTION) return false;
+        var monitor = MonitorFromWindow(fg, 2);
+        if (monitor != MonitorFromWindow(notchHwnd, 2)) return false; // solo importa el monitor de la notch
+
         var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
-        if (!GetWindowRect(fg, out var r) || !GetMonitorInfo(MonitorFromWindow(fg, 2), ref info)) return false;
+        if (!GetWindowRect(fg, out var r) || !GetMonitorInfo(monitor, ref info)) return false;
         var m = info.Monitor;
         return r.L <= m.L && r.T <= m.T && r.R >= m.R && r.B >= m.B;
     }
