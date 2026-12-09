@@ -36,7 +36,7 @@ sealed class PomodoroModule : INotchModule
             VerticalAlignment = VerticalAlignment.Center,
             Children = { compactText },
         };
-        playPause = Ui.IconButton("", "Iniciar/Pausar", Toggle);
+        playPause = Ui.IconButton("", Strings.StartPause, Toggle);
         Expanded = new StackPanel
         {
             Children =
@@ -45,7 +45,7 @@ sealed class PomodoroModule : INotchModule
                 new StackPanel
                 {
                     Orientation = Orientation.Horizontal,
-                    Children = { playPause, Ui.IconButton("", "Reiniciar", () => { timer.Reset(); Changed(); }) },
+                    Children = { playPause, Ui.IconButton("", Strings.Reset, () => { timer.Reset(); Changed(); }) },
                 },
             },
         };

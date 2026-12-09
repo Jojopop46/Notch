@@ -7,6 +7,9 @@ namespace Notch;
 
 public partial class App : Application
 {
+    /// <summary>Nombre fijo (no se traduce): también es la entrada de inicio con Windows en el registro.</summary>
+    public const string AppName = "Notch";
+
     const string OpenSettingsSignal = "Notch.OpenSettings";
     const string ExitSignal = "Notch.Exit";
 
@@ -73,7 +76,7 @@ public partial class App : Application
         {
             // Sin esto quedaría un proceso vivo, sin interfaz y con el mutex tomado.
             Log(ex);
-            MessageBox.Show($"Notch no pudo iniciar:\n{ex.Message}\n\nDetalles en {Path.Combine(Paths.Root, "error.log")}", Strings.AppName, MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(string.Format(Strings.StartupFailed, ex.Message, Path.Combine(Paths.Root, "error.log")), App.AppName, MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown();
             return;
         }

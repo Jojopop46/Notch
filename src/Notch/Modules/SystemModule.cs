@@ -39,9 +39,9 @@ sealed class SystemModule : INotchModule
             rows.Children.Add(row);
             return row;
         }
-        Row("CPU", out cpu);
-        Row("Memoria", out ram);
-        batteryRow = Row("Batería", out battery);
+        Row(Strings.Cpu, out cpu);
+        Row(Strings.Memory, out ram);
+        batteryRow = Row(Strings.Battery, out battery);
         Expanded = rows;
         tick.Tick += (_, _) => Measure();
     }
@@ -77,7 +77,7 @@ sealed class SystemModule : INotchModule
         batteryRow.Visibility = hasBattery ? Visibility.Visible : Visibility.Collapsed;
         if (hasBattery)
         {
-            var charging = power.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online ? " · cargando" : "";
+            var charging = power.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online ? $" · {Strings.Charging}" : "";
             Show(battery, power.BatteryLifePercent, $"{power.BatteryLifePercent:0%}{charging}");
         }
     }

@@ -32,7 +32,7 @@ public sealed class SettingsWindow : Window
         this.save = save;
         this.hotkeyRegistered = hotkeyRegistered;
         weather = new WeatherService(http, Paths.WeatherCache);
-        Title = $"{Strings.AppName} — {Strings.Settings}";
+        Title = $"{App.AppName} — {Strings.Settings}";
         Width = 520;
         Height = 560;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -58,12 +58,12 @@ public sealed class SettingsWindow : Window
         loading = true;
         var selected = tabs.SelectedIndex;
         tabs.Items.Clear();
-        tabs.Items.Add(Tab("Apariencia", AppearancePage()));
-        tabs.Items.Add(Tab("Posición", PositionPage()));
-        tabs.Items.Add(Tab("Módulos", ModulesPage()));
-        tabs.Items.Add(Tab("Comportamiento", BehaviorPage()));
+        tabs.Items.Add(Tab(Strings.TabAppearance, AppearancePage()));
+        tabs.Items.Add(Tab(Strings.TabPosition, PositionPage()));
+        tabs.Items.Add(Tab(Strings.Modules, ModulesPage()));
+        tabs.Items.Add(Tab(Strings.TabBehavior, BehaviorPage()));
         tabs.Items.Add(Tab(Strings.Weather, WeatherPage()));
-        tabs.Items.Add(Tab("Temas", ThemesPage()));
+        tabs.Items.Add(Tab(Strings.TabThemes, ThemesPage()));
         tabs.SelectedIndex = Math.Max(0, selected);
         loading = false;
     }
@@ -136,17 +136,17 @@ public sealed class SettingsWindow : Window
         {
             Children =
             {
-                Row("Ancho (cerrada)", Slider(200, 600, t.Width, 10, "0", v => UpdateTheme(x => x with { Width = v }))),
-                Row("Alto (cerrada)", Slider(24, 60, t.Height, 2, "0", v => UpdateTheme(x => x with { Height = v }))),
-                Row("Ancho (abierta)", Slider(400, 1000, t.ExpandedWidth, 10, "0", v => UpdateTheme(x => x with { ExpandedWidth = v }))),
-                Row("Alto (abierta)", Slider(180, 500, t.ExpandedHeight, 10, "0", v => UpdateTheme(x => x with { ExpandedHeight = v }))),
-                Row("Redondeo de esquinas", Slider(0, 40, t.CornerRadius, 1, "0", v => UpdateTheme(x => x with { CornerRadius = v }))),
-                Row("Color de fondo", ColorBox(t.Background, v => UpdateTheme(x => x with { Background = v }))),
-                Row("Opacidad", Slider(0.3, 1, t.Opacity, 0.05, "0.00", v => UpdateTheme(x => x with { Opacity = v }))),
-                Row("Color de acento", ColorBox(t.Accent, v => UpdateTheme(x => x with { Accent = v }))),
-                Row("Color de texto", ColorBox(t.Foreground, v => UpdateTheme(x => x with { Foreground = v }))),
-                Row("Fuente", fonts),
-                Row("Animación (ms)", Slider(0, 800, t.AnimationMs, 20, "0", v => UpdateTheme(x => x with { AnimationMs = (int)v }))),
+                Row(Strings.WidthCollapsed, Slider(200, 600, t.Width, 10, "0", v => UpdateTheme(x => x with { Width = v }))),
+                Row(Strings.HeightCollapsed, Slider(24, 60, t.Height, 2, "0", v => UpdateTheme(x => x with { Height = v }))),
+                Row(Strings.WidthExpanded, Slider(400, 1000, t.ExpandedWidth, 10, "0", v => UpdateTheme(x => x with { ExpandedWidth = v }))),
+                Row(Strings.HeightExpanded, Slider(180, 500, t.ExpandedHeight, 10, "0", v => UpdateTheme(x => x with { ExpandedHeight = v }))),
+                Row(Strings.CornerRadius, Slider(0, 40, t.CornerRadius, 1, "0", v => UpdateTheme(x => x with { CornerRadius = v }))),
+                Row(Strings.BackgroundColor, ColorBox(t.Background, v => UpdateTheme(x => x with { Background = v }))),
+                Row(Strings.Opacity, Slider(0.3, 1, t.Opacity, 0.05, "0.00", v => UpdateTheme(x => x with { Opacity = v }))),
+                Row(Strings.AccentColor, ColorBox(t.Accent, v => UpdateTheme(x => x with { Accent = v }))),
+                Row(Strings.TextColor, ColorBox(t.Foreground, v => UpdateTheme(x => x with { Foreground = v }))),
+                Row(Strings.Font, fonts),
+                Row(Strings.AnimationMs, Slider(0, 800, t.AnimationMs, 20, "0", v => UpdateTheme(x => x with { AnimationMs = (int)v }))),
             },
         };
     }
@@ -156,7 +156,7 @@ public sealed class SettingsWindow : Window
         var screens = System.Windows.Forms.Screen.AllScreens;
         var monitor = new ComboBox
         {
-            ItemsSource = screens.Select((sc, i) => $"{i + 1}: {sc.Bounds.Width}×{sc.Bounds.Height}{(sc.Primary ? " (principal)" : "")}").ToList(),
+            ItemsSource = screens.Select((sc, i) => $"{i + 1}: {sc.Bounds.Width}×{sc.Bounds.Height}{(sc.Primary ? " " + Strings.PrimaryMonitor : "")}").ToList(),
             SelectedIndex = ScreenPicker.Pick(s.MonitorIndex, screens.Length, NotchWindow.PrimaryIndex(screens)),
         };
         monitor.SelectionChanged += (_, _) => Update(x => x with { MonitorIndex = monitor.SelectedIndex });
@@ -164,8 +164,8 @@ public sealed class SettingsWindow : Window
         {
             Children =
             {
-                Row("Monitor", monitor),
-                Row("Desplazamiento horizontal", Slider(-800, 800, s.OffsetX, 10, "0", v => Update(x => x with { OffsetX = v }))),
+                Row(Strings.Monitor, monitor),
+                Row(Strings.OffsetX, Slider(-800, 800, s.OffsetX, 10, "0", v => Update(x => x with { OffsetX = v }))),
             },
         };
     }
@@ -173,7 +173,7 @@ public sealed class SettingsWindow : Window
     UIElement ModulesPage()
     {
         var panel = new StackPanel();
-        panel.Children.Add(new TextBlock { Text = "Activa los módulos y ordénalos (de izquierda a derecha en la notch).", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        panel.Children.Add(new TextBlock { Text = Strings.ModulesHint, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
         // Orden: primero los activos en su orden, luego los inactivos.
         var order = s.Modules.Where(ModuleNames.ContainsKey).Concat(ModuleNames.Keys.Except(s.Modules)).ToList();
         for (var i = 0; i < order.Count; i++)
@@ -184,8 +184,8 @@ public sealed class SettingsWindow : Window
             {
                 Modules = on ? order.Where(m => m == id || x.Modules.Contains(m)).ToArray() : x.Modules.Where(m => m != id).ToArray(),
             }));
-            var up = new Button { Content = "▲", Width = 28, Margin = new Thickness(4, 0, 0, 0), IsEnabled = index > 0, ToolTip = "Subir" };
-            var down = new Button { Content = "▼", Width = 28, Margin = new Thickness(4, 0, 0, 0), IsEnabled = index < order.Count - 1, ToolTip = "Bajar" };
+            var up = new Button { Content = "▲", Width = 28, Margin = new Thickness(4, 0, 0, 0), IsEnabled = index > 0, ToolTip = Strings.MoveUp };
+            var down = new Button { Content = "▼", Width = 28, Margin = new Thickness(4, 0, 0, 0), IsEnabled = index < order.Count - 1, ToolTip = Strings.MoveDown };
             up.Click += (_, _) => Move(order, index, -1);
             down.Click += (_, _) => Move(order, index, +1);
             var row = new DockPanel { Children = { down, up, check } };
@@ -196,9 +196,9 @@ public sealed class SettingsWindow : Window
 
         var layouts = new (string Id, string Name)[]
         {
-            ("auto", "Automática (columnas hasta 3 módulos, luego pestañas)"),
-            ("columns", "Columnas (todos a la vista)"),
-            ("tabs", "Pestañas (uno a la vez)"),
+            ("auto", Strings.LayoutAutoLong),
+            ("columns", Strings.LayoutColumnsLong),
+            ("tabs", Strings.LayoutTabsLong),
         };
         var layout = new ComboBox
         {
@@ -207,9 +207,9 @@ public sealed class SettingsWindow : Window
         };
         layout.SelectionChanged += (_, _) => Update(x => x with { Layout = layouts[layout.SelectedIndex].Id });
         panel.Children.Add(new Border { Height = 12 });
-        panel.Children.Add(Row("Distribución", layout));
-        panel.Children.Add(Row("Pomodoro: trabajo (min)", Slider(5, 90, s.PomodoroWork, 5, "0", v => Update(x => x with { PomodoroWork = (int)v }))));
-        panel.Children.Add(Row("Pomodoro: descanso (min)", Slider(1, 30, s.PomodoroBreak, 1, "0", v => Update(x => x with { PomodoroBreak = (int)v }))));
+        panel.Children.Add(Row(Strings.Layout, layout));
+        panel.Children.Add(Row(Strings.PomodoroWorkMin, Slider(5, 90, s.PomodoroWork, 5, "0", v => Update(x => x with { PomodoroWork = (int)v }))));
+        panel.Children.Add(Row(Strings.PomodoroBreakMin, Slider(1, 30, s.PomodoroBreak, 1, "0", v => Update(x => x with { PomodoroBreak = (int)v }))));
         return panel;
     }
 
@@ -223,33 +223,33 @@ public sealed class SettingsWindow : Window
     UIElement BehaviorPage()
     {
         var hotkey = new TextBox { Text = s.Hotkey, VerticalContentAlignment = VerticalAlignment.Center };
-        var hint = new TextBlock { Foreground = Brushes.Gray, Text = "Ej.: Ctrl+Alt+N, Win+Shift+Space. Se aplica al salir del campo.", TextWrapping = TextWrapping.Wrap };
+        var hint = new TextBlock { Foreground = Brushes.Gray, Text = Strings.HotkeyHint, TextWrapping = TextWrapping.Wrap };
         hotkey.LostFocus += (_, _) =>
         {
-            if (Win32.ParseHotkey(hotkey.Text) is null) { hint.Text = "Atajo no válido: usa al menos un modificador y una tecla."; hint.Foreground = Brushes.Red; return; }
+            if (Win32.ParseHotkey(hotkey.Text) is null) { hint.Text = Strings.HotkeyInvalid; hint.Foreground = Brushes.Red; return; }
             Update(x => x with { Hotkey = hotkey.Text.Trim() });
             var ok = hotkeyRegistered();
-            hint.Text = ok ? "Atajo guardado." : "Otra app ya usa ese atajo; prueba otro. La notch sigue abriéndose con el mouse o un clic.";
+            hint.Text = ok ? Strings.HotkeySaved : Strings.HotkeyBusy;
             hint.Foreground = ok ? Brushes.Gray : Brushes.Red;
         };
         var panel = new StackPanel
         {
             Children =
             {
-                Check("Abrir al pasar el mouse", s.OpenOnHover, v => Update(x => x with { OpenOnHover = v })),
-                Row("Atajo de teclado", hotkey),
+                Check(Strings.OpenOnHover, s.OpenOnHover, v => Update(x => x with { OpenOnHover = v })),
+                Row(Strings.Hotkey, hotkey),
                 hint,
-                Check("Ocultar en pantalla completa (juegos, videos)", s.HideInFullscreen, v => Update(x => x with { HideInFullscreen = v })),
+                Check(Strings.HideInFullscreen, s.HideInFullscreen, v => Update(x => x with { HideInFullscreen = v })),
                 Check(Strings.StartWithWindows, Startup.IsEnabled(), v => { Startup.Set(v); Update(x => x with { StartWithWindows = v }); }),
-                Check("Agrandar la notch con cada aviso (canción, Pomodoro, notificación)", s.PulseOnEvents, v => Update(x => x with { PulseOnEvents = v })),
-                new TextBlock { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 4), Text = "Apps silenciadas en Notificaciones" },
+                Check(Strings.PulseOnEvents, s.PulseOnEvents, v => Update(x => x with { PulseOnEvents = v })),
+                new TextBlock { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 14, 0, 4), Text = Strings.MutedAppsTitle },
             },
         };
         if (s.MutedApps.Length == 0)
-            panel.Children.Add(new TextBlock { Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap, Text = "Ninguna. Silencia una app desde su notificación en la notch." });
+            panel.Children.Add(new TextBlock { Foreground = Brushes.Gray, TextWrapping = TextWrapping.Wrap, Text = Strings.MutedAppsNone });
         foreach (var app in s.MutedApps)
         {
-            var unmute = new Button { Content = "Quitar", Padding = new Thickness(10, 1, 10, 1) };
+            var unmute = new Button { Content = Strings.Unmute, Padding = new Thickness(10, 1, 10, 1) };
             unmute.Click += (_, _) => { Update(x => x with { MutedApps = x.MutedApps.Where(a => a != app).ToArray() }); Build(); };
             DockPanel.SetDock(unmute, Dock.Right);
             panel.Children.Add(new DockPanel { Margin = new Thickness(0, 2, 0, 2), Children = { unmute, new TextBlock { Text = app, VerticalAlignment = VerticalAlignment.Center } } });
@@ -260,13 +260,13 @@ public sealed class SettingsWindow : Window
     UIElement WeatherPage()
     {
         var city = new TextBox { Text = s.City, VerticalContentAlignment = VerticalAlignment.Center };
-        var status = new TextBlock { Margin = new Thickness(0, 6, 0, 6), TextWrapping = TextWrapping.Wrap, Text = string.IsNullOrEmpty(s.City) ? "Sin ciudad configurada." : $"Ciudad actual: {s.City}" };
-        var search = new Button { Content = "Buscar", Padding = new Thickness(12, 2, 12, 2), Margin = new Thickness(6, 0, 0, 0), IsDefault = false };
+        var status = new TextBlock { Margin = new Thickness(0, 6, 0, 6), TextWrapping = TextWrapping.Wrap, Text = string.IsNullOrEmpty(s.City) ? Strings.NoCitySet : string.Format(Strings.CurrentCity, s.City) };
+        var search = new Button { Content = Strings.Search, Padding = new Thickness(12, 2, 12, 2), Margin = new Thickness(6, 0, 0, 0), IsDefault = false };
         search.Click += async (_, _) =>
         {
             search.IsEnabled = false;
             status.Foreground = Brushes.Gray;
-            status.Text = "Buscando…";
+            status.Text = Strings.Searching;
             (string Name, double Lat, double Lon)? found;
             try
             {
@@ -280,11 +280,11 @@ public sealed class SettingsWindow : Window
                 return;
             }
             search.IsEnabled = true;
-            if (found is null) { status.Foreground = Brushes.Red; status.Text = $"{Strings.CityNotFound}. Se mantiene: {(s.City == "" ? "ninguna" : s.City)}"; return; }
+            if (found is null) { status.Foreground = Brushes.Red; status.Text = string.Format(Strings.CityKept, Strings.CityNotFound, s.City == "" ? Strings.NoCityName : s.City); return; }
             var (name, lat, lon) = found.Value;
             city.Text = name;
             status.Foreground = Brushes.Green;
-            status.Text = $"Ciudad actual: {name}";
+            status.Text = string.Format(Strings.CurrentCity, name);
             Update(x => x with { City = name, Latitude = lat, Longitude = lon });
         };
         var cityRow = new DockPanel { Children = { search, city } };
@@ -297,10 +297,10 @@ public sealed class SettingsWindow : Window
         {
             Children =
             {
-                Row("Ciudad", cityRow),
+                Row(Strings.City, cityRow),
                 status,
-                Row("Unidades", new StackPanel { Orientation = Orientation.Horizontal, Children = { c, f } }),
-                new TextBlock { Foreground = Brushes.Gray, Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap, Text = "Datos de Open-Meteo. Se actualiza cada 30 minutos." },
+                Row(Strings.Units, new StackPanel { Orientation = Orientation.Horizontal, Children = { c, f } }),
+                new TextBlock { Foreground = Brushes.Gray, Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap, Text = Strings.WeatherSource },
             },
         };
     }
@@ -308,20 +308,20 @@ public sealed class SettingsWindow : Window
     UIElement ThemesPage()
     {
         var status = new TextBlock { Margin = new Thickness(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap };
-        var export = new Button { Content = "Exportar tema…", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 0, 8, 0) };
-        var import = new Button { Content = "Importar tema…", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 0, 8, 0) };
-        var reset = new Button { Content = "Restablecer", Padding = new Thickness(12, 4, 12, 4) };
+        var export = new Button { Content = Strings.ExportTheme, Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 0, 8, 0) };
+        var import = new Button { Content = Strings.ImportTheme, Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 0, 8, 0) };
+        var reset = new Button { Content = Strings.ResetTheme, Padding = new Thickness(12, 4, 12, 4) };
         export.Click += (_, _) =>
         {
-            var d = new SaveFileDialog { Filter = "Tema de Notch (*.json)|*.json", FileName = "mi-tema.json", InitialDirectory = Paths.Themes };
+            var d = new SaveFileDialog { Filter = Strings.ThemeFileFilter, FileName = Strings.ThemeFileName, InitialDirectory = Paths.Themes };
             if (d.ShowDialog(this) != true) return;
             ThemeFile.Export(d.FileName, s.Theme);
             status.Foreground = Brushes.Green;
-            status.Text = $"Tema guardado en {d.FileName}";
+            status.Text = string.Format(Strings.ThemeSaved, d.FileName);
         };
         import.Click += (_, _) =>
         {
-            var d = new OpenFileDialog { Filter = "Tema de Notch (*.json)|*.json", InitialDirectory = Paths.Themes };
+            var d = new OpenFileDialog { Filter = Strings.ThemeFileFilter, InitialDirectory = Paths.Themes };
             if (d.ShowDialog(this) != true) return;
             try
             {
@@ -331,12 +331,12 @@ public sealed class SettingsWindow : Window
                 Update(x => x with { Theme = t });
                 Build();
                 status.Foreground = Brushes.Green;
-                status.Text = $"Tema aplicado: {Path.GetFileName(d.FileName)}";
+                status.Text = string.Format(Strings.ThemeApplied, Path.GetFileName(d.FileName));
             }
             catch (Exception ex) when (ex is InvalidDataException or FormatException or IOException)
             {
                 status.Foreground = Brushes.Red;
-                status.Text = $"{Strings.InvalidTheme}: no se cambió nada.";
+                status.Text = string.Format(Strings.ThemeNotChanged, Strings.InvalidTheme);
             }
         };
         reset.Click += (_, _) => { Update(x => x with { Theme = Theme.Default }); Build(); };
@@ -347,9 +347,9 @@ public sealed class SettingsWindow : Window
         {
             Children =
             {
-                new TextBlock { FontWeight = FontWeights.SemiBold, Text = "Galería (cambia colores y esquinas; conserva tamaños y fuente)" },
+                new TextBlock { FontWeight = FontWeights.SemiBold, Text = Strings.Gallery },
                 gallery,
-                new TextBlock { TextWrapping = TextWrapping.Wrap, Text = "Un tema es un archivo .json con tamaño, colores, fuente y animación. Expórtalo para compartirlo; importa los de otras personas." },
+                new TextBlock { TextWrapping = TextWrapping.Wrap, Text = Strings.ThemesHint },
                 new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0), Children = { export, import, reset } },
                 status,
             },

@@ -1,4 +1,4 @@
-using Notch.Core;
+﻿using Notch.Core;
 
 namespace Notch.Core.Tests;
 
@@ -95,7 +95,7 @@ public class SettingsTests : IDisposable
     [Fact]
     public void LightPreset_HasDarkText()
     {
-        var light = ThemePreset.All.Single(p => p.Name == "Claro").Apply(Theme.Default);
+        var light = ThemePreset.All.Single(p => p.Id == "light").Apply(Theme.Default);
         Assert.NotEqual("#FFFFFF", light.Foreground);
         Assert.Equal("#FFFFFF", ThemePreset.All[0].Apply(light).Foreground); // volver a uno oscuro restaura el texto blanco
     }

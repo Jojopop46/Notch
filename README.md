@@ -53,3 +53,5 @@ Las copias instaladas buscan actualizaciones al arrancar y cada 24 h, las descar
 
 ### Añadir un módulo
 Implementa `INotchModule` en `src/Notch/Modules/` y regístralo en `App.CreateModules()` y en la lista de nombres de `SettingsWindow`.
+### Textos e idiomas
+Los textos de la interfaz están en `src/Notch/Strings.resx` (y los nombres de temas y del clima en `src/Notch.Core/CoreText.resx`); el español es el idioma base. Para traducir, copia el archivo como `Strings.en.resx` (o el código del idioma) y traduce los valores: Notch usa el idioma de Windows.

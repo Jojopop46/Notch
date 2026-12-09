@@ -1,4 +1,4 @@
-using System.Windows.Forms;
+﻿using System.Windows.Forms;
 
 namespace Notch;
 
@@ -24,7 +24,7 @@ sealed class Tray : IDisposable
         icon = new NotifyIcon
         {
             Icon = LoadIcon(),
-            Text = Strings.AppName,
+            Text = App.AppName,
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -39,9 +39,9 @@ sealed class Tray : IDisposable
         return new System.Drawing.Icon(stream, SystemInformation.SmallIconSize);
     }
 
-    public void Balloon(string text, ToolTipIcon kind = ToolTipIcon.Warning) => icon.ShowBalloonTip(5000, Strings.AppName, text, kind);
+    public void Balloon(string text, ToolTipIcon kind = ToolTipIcon.Warning) => icon.ShowBalloonTip(5000, App.AppName, text, kind);
 
-    public void SetVersion(string version) => icon.Text = $"{Strings.AppName} {version}";
+    public void SetVersion(string version) => icon.Text = $"{App.AppName} {version}";
 
     /// <summary>Añade "Reiniciar para actualizar" arriba del menú y avisa.</summary>
     public void ShowUpdate(string version, Action restart)

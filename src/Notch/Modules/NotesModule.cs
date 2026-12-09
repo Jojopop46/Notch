@@ -32,8 +32,8 @@ sealed class NotesModule : INotchModule
     {
         listView = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = list };
 
-        var back = Ui.IconButton("", "Volver", CloseEditor);
-        var delete = Ui.IconButton("", "Borrar nota", DeleteCurrent);
+        var back = Ui.IconButton("", Strings.Back, CloseEditor);
+        var delete = Ui.IconButton("", Strings.DeleteNote, DeleteCurrent);
         var editBar = new DockPanel { Children = { back, delete } };
         DockPanel.SetDock(back, Dock.Left);
         delete.HorizontalAlignment = HorizontalAlignment.Right;

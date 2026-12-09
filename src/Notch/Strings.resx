@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Settings" xml:space="preserve"><value>Ajustes</value></data>
+  <data name="QuickSettings" xml:space="preserve"><value>Ajustes rápidos</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pausar</value></data>
+  <data name="Show" xml:space="preserve"><value>Mostrar</value></data>
+  <data name="StartWithWindows" xml:space="preserve"><value>Iniciar con Windows</value></data>
+  <data name="Exit" xml:space="preserve"><value>Salir</value></data>
+  <data name="HotkeyTaken" xml:space="preserve"><value>No se pudo registrar el atajo {0}: otra app lo usa. Puedes cambiarlo en Ajustes.</value></data>
+  <data name="RestartToUpdate" xml:space="preserve"><value>Reiniciar para actualizar a {0}</value></data>
+  <data name="UpdateReady" xml:space="preserve"><value>La versión {0} está lista. Se instalará al cerrar Notch, o reinicia desde este menú.</value></data>
+  <data name="StartupFailed" xml:space="preserve"><value>Notch no pudo iniciar:
+{0}
+
+Detalles en {1}</value></data>
+  <data name="Music" xml:space="preserve"><value>Música</value></data>
+  <data name="Weather" xml:space="preserve"><value>Clima</value></data>
+  <data name="Notes" xml:space="preserve"><value>Notas</value></data>
+  <data name="Pomodoro" xml:space="preserve"><value>Pomodoro</value></data>
+  <data name="SystemStatus" xml:space="preserve"><value>Sistema</value></data>
+  <data name="Notifications" xml:space="preserve"><value>Notificaciones</value></data>
+  <data name="NothingPlaying" xml:space="preserve"><value>Nada en reproducción</value></data>
+  <data name="PlayPause" xml:space="preserve"><value>Reproducir/Pausar</value></data>
+  <data name="Previous" xml:space="preserve"><value>Anterior</value></data>
+  <data name="Next" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="NoWeather" xml:space="preserve"><value>Sin datos del clima</value></data>
+  <data name="SetCity" xml:space="preserve"><value>Configura tu ciudad en Ajustes</value></data>
+  <data name="Today" xml:space="preserve"><value>Hoy</value></data>
+  <data name="NewNote" xml:space="preserve"><value>Nueva nota</value></data>
+  <data name="NotesEmpty" xml:space="preserve"><value>Sin notas. Pulsa + para crear una.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>no se pudo guardar</value></data>
+  <data name="Back" xml:space="preserve"><value>Volver</value></data>
+  <data name="DeleteNote" xml:space="preserve"><value>Borrar nota</value></data>
+  <data name="Focus" xml:space="preserve"><value>Trabajo</value></data>
+  <data name="Break" xml:space="preserve"><value>Descanso</value></data>
+  <data name="StartPause" xml:space="preserve"><value>Iniciar/Pausar</value></data>
+  <data name="Reset" xml:space="preserve"><value>Reiniciar</value></data>
+  <data name="Cpu" xml:space="preserve"><value>CPU</value></data>
+  <data name="Memory" xml:space="preserve"><value>Memoria</value></data>
+  <data name="Battery" xml:space="preserve"><value>Batería</value></data>
+  <data name="Charging" xml:space="preserve"><value>cargando</value></data>
+  <data name="NoNotifications" xml:space="preserve"><value>Sin notificaciones</value></data>
+  <data name="NotificationsDenied" xml:space="preserve"><value>Windows no permite leer las notificaciones. Actívalo en Configuración → Privacidad y seguridad → Notificaciones.</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Descartar</value></data>
+  <data name="MuteApp" xml:space="preserve"><value>Silenciar {0}</value></data>
+  <data name="OpenApp" xml:space="preserve"><value>Abrir {0}</value></data>
+  <data name="AllSettings" xml:space="preserve"><value>Todos los ajustes…</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Modules" xml:space="preserve"><value>Módulos</value></data>
+  <data name="Layout" xml:space="preserve"><value>Distribución</value></data>
+  <data name="LayoutAuto" xml:space="preserve"><value>Automática</value></data>
+  <data name="LayoutColumns" xml:space="preserve"><value>Columnas</value></data>
+  <data name="LayoutTabs" xml:space="preserve"><value>Pestañas</value></data>
+  <data name="TabAppearance" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="TabPosition" xml:space="preserve"><value>Posición</value></data>
+  <data name="TabBehavior" xml:space="preserve"><value>Comportamiento</value></data>
+  <data name="TabThemes" xml:space="preserve"><value>Temas</value></data>
+  <data name="WidthCollapsed" xml:space="preserve"><value>Ancho (cerrada)</value></data>
+  <data name="HeightCollapsed" xml:space="preserve"><value>Alto (cerrada)</value></data>
+  <data name="WidthExpanded" xml:space="preserve"><value>Ancho (abierta)</value></data>
+  <data name="HeightExpanded" xml:space="preserve"><value>Alto (abierta)</value></data>
+  <data name="CornerRadius" xml:space="preserve"><value>Redondeo de esquinas</value></data>
+  <data name="BackgroundColor" xml:space="preserve"><value>Color de fondo</value></data>
+  <data name="Opacity" xml:space="preserve"><value>Opacidad</value></data>
+  <data name="AccentColor" xml:space="preserve"><value>Color de acento</value></data>
+  <data name="TextColor" xml:space="preserve"><value>Color de texto</value></data>
+  <data name="Font" xml:space="preserve"><value>Fuente</value></data>
+  <data name="AnimationMs" xml:space="preserve"><value>Animación (ms)</value></data>
+  <data name="Monitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="PrimaryMonitor" xml:space="preserve"><value>(principal)</value></data>
+  <data name="OffsetX" xml:space="preserve"><value>Desplazamiento horizontal</value></data>
+  <data name="ModulesHint" xml:space="preserve"><value>Activa los módulos y ordénalos (de izquierda a derecha en la notch).</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Subir</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Bajar</value></data>
+  <data name="LayoutAutoLong" xml:space="preserve"><value>Automática (columnas hasta 3 módulos, luego pestañas)</value></data>
+  <data name="LayoutColumnsLong" xml:space="preserve"><value>Columnas (todos a la vista)</value></data>
+  <data name="LayoutTabsLong" xml:space="preserve"><value>Pestañas (uno a la vez)</value></data>
+  <data name="PomodoroWorkMin" xml:space="preserve"><value>Pomodoro: trabajo (min)</value></data>
+  <data name="PomodoroBreakMin" xml:space="preserve"><value>Pomodoro: descanso (min)</value></data>
+  <data name="OpenOnHover" xml:space="preserve"><value>Abrir al pasar el mouse</value></data>
+  <data name="Hotkey" xml:space="preserve"><value>Atajo de teclado</value></data>
+  <data name="HotkeyHint" xml:space="preserve"><value>Ej.: Ctrl+Alt+N, Win+Shift+Space. Se aplica al salir del campo.</value></data>
+  <data name="HotkeyInvalid" xml:space="preserve"><value>Atajo no válido: usa al menos un modificador y una tecla.</value></data>
+  <data name="HotkeySaved" xml:space="preserve"><value>Atajo guardado.</value></data>
+  <data name="HotkeyBusy" xml:space="preserve"><value>Otra app ya usa ese atajo; prueba otro. La notch sigue abriéndose con el mouse o un clic.</value></data>
+  <data name="HideInFullscreen" xml:space="preserve"><value>Ocultar en pantalla completa (juegos, videos)</value></data>
+  <data name="PulseOnEvents" xml:space="preserve"><value>Agrandar la notch con cada aviso (canción, Pomodoro, notificación)</value></data>
+  <data name="MutedAppsTitle" xml:space="preserve"><value>Apps silenciadas en Notificaciones</value></data>
+  <data name="MutedAppsNone" xml:space="preserve"><value>Ninguna. Silencia una app desde su notificación en la notch.</value></data>
+  <data name="Unmute" xml:space="preserve"><value>Quitar</value></data>
+  <data name="City" xml:space="preserve"><value>Ciudad</value></data>
+  <data name="NoCitySet" xml:space="preserve"><value>Sin ciudad configurada.</value></data>
+  <data name="CurrentCity" xml:space="preserve"><value>Ciudad actual: {0}</value></data>
+  <data name="Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="Searching" xml:space="preserve"><value>Buscando…</value></data>
+  <data name="CityNotFound" xml:space="preserve"><value>Ciudad no encontrada</value></data>
+  <data name="CityKept" xml:space="preserve"><value>{0}. Se mantiene: {1}</value></data>
+  <data name="NoCityName" xml:space="preserve"><value>ninguna</value></data>
+  <data name="NoConnection" xml:space="preserve"><value>Sin conexión a internet; inténtalo de nuevo</value></data>
+  <data name="Units" xml:space="preserve"><value>Unidades</value></data>
+  <data name="WeatherSource" xml:space="preserve"><value>Datos de Open-Meteo. Se actualiza cada 30 minutos.</value></data>
+  <data name="Gallery" xml:space="preserve"><value>Galería (cambia colores y esquinas; conserva tamaños y fuente)</value></data>
+  <data name="ThemesHint" xml:space="preserve"><value>Un tema es un archivo .json con tamaño, colores, fuente y animación. Expórtalo para compartirlo; importa los de otras personas.</value></data>
+  <data name="ExportTheme" xml:space="preserve"><value>Exportar tema…</value></data>
+  <data name="ImportTheme" xml:space="preserve"><value>Importar tema…</value></data>
+  <data name="ResetTheme" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="ThemeFileFilter" xml:space="preserve"><value>Tema de Notch (*.json)|*.json</value></data>
+  <data name="ThemeFileName" xml:space="preserve"><value>mi-tema.json</value></data>
+  <data name="ThemeSaved" xml:space="preserve"><value>Tema guardado en {0}</value></data>
+  <data name="ThemeApplied" xml:space="preserve"><value>Tema aplicado: {0}</value></data>
+  <data name="InvalidTheme" xml:space="preserve"><value>Tema no válido</value></data>
+  <data name="ThemeNotChanged" xml:space="preserve"><value>{0}: no se cambió nada.</value></data>
+</root>

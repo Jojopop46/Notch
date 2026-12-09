@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 
 namespace Notch.Core;
@@ -83,15 +83,15 @@ public static class WeatherIcon
 
     public static string Describe(int code) => code switch
     {
-        0 => "Despejado",
-        1 or 2 => "Parcialmente nublado",
-        3 => "Nublado",
-        45 or 48 => "Niebla",
-        >= 51 and <= 57 => "Llovizna",
-        >= 61 and <= 67 => "Lluvia",
-        >= 71 and <= 77 or 85 or 86 => "Nieve",
-        >= 80 and <= 82 => "Chubascos",
-        >= 95 and <= 99 => "Tormenta",
+        0 => CoreText.Sky_Clear,
+        1 or 2 => CoreText.Sky_PartlyCloudy,
+        3 => CoreText.Sky_Cloudy,
+        45 or 48 => CoreText.Sky_Fog,
+        >= 51 and <= 57 => CoreText.Sky_Drizzle,
+        >= 61 and <= 67 => CoreText.Sky_Rain,
+        >= 71 and <= 77 or 85 or 86 => CoreText.Sky_Snow,
+        >= 80 and <= 82 => CoreText.Sky_Showers,
+        >= 95 and <= 99 => CoreText.Sky_Storm,
         _ => "—",
     };
 }

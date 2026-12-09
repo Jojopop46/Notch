@@ -9,6 +9,7 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
+    <NeutralLanguage>es</NeutralLanguage>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
@@ -33,6 +34,17 @@
   <ItemGroup>
     <PackageReference Include="Velopack" Version="1.2.161" />
     <InternalsVisibleTo Include="Notch.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Textos de la interfaz: el compilador genera la clase Strings desde Strings.resx (español es el idioma base). -->
+    <EmbeddedResource Update="Strings.resx">
+      <Generator>MSBuild:Compile</Generator>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Strings.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>Notch</StronglyTypedNamespace>
+      <StronglyTypedClassName>Strings</StronglyTypedClassName>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

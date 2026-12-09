@@ -127,9 +127,9 @@ sealed class NotificationsModule : INotchModule
         foreach (var n in items)
         {
             var (title, body) = Texts(n);
-            var close = Ui.IconButton("", "Descartar", () => { listener?.RemoveNotification(n.Id); _ = Poll(); });
+            var close = Ui.IconButton("", Strings.Dismiss, () => { listener?.RemoveNotification(n.Id); _ = Poll(); });
             var app = AppName(n);
-            var mute = Ui.IconButton("", $"Silenciar {app}", () => Mute(app));
+            var mute = Ui.IconButton("", string.Format(Strings.MuteApp, app), () => Mute(app));
             mute.IsEnabled = app.Length > 0;
             DockPanel.SetDock(close, Dock.Right);
             DockPanel.SetDock(mute, Dock.Right);
@@ -137,7 +137,7 @@ sealed class NotificationsModule : INotchModule
             {
                 Cursor = System.Windows.Input.Cursors.Hand,
                 Background = Brushes.Transparent, // todo el texto recibe el clic
-                ToolTip = $"Abrir {app}",
+                ToolTip = string.Format(Strings.OpenApp, app),
                 Children =
                 {
                     Ui.Text($"{app} · {n.CreationTime.LocalDateTime:HH:mm}", 11, dim: true),

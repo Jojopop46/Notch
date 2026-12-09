@@ -1,4 +1,4 @@
-using Notch.Core;
+﻿using Notch.Core;
 
 namespace Notch.Core.Tests;
 
@@ -8,7 +8,7 @@ public class ThemePresetTests
     public void Apply_ChangesLookButKeepsSizes()
     {
         var mine = Theme.Default with { Width = 420, ExpandedHeight = 300, FontFamily = "Consolas" };
-        var neon = ThemePreset.All.Single(p => p.Name == "Neón");
+        var neon = ThemePreset.All.Single(p => p.Id == "neon");
         var t = neon.Apply(mine);
         Assert.Equal(neon.Accent, t.Accent);
         Assert.Equal(neon.Background, t.Background);
@@ -25,6 +25,13 @@ public class ThemePresetTests
             Assert.Equal(t, t.Sanitize());
             Assert.True(p.Matches(t));
         }
+    }
+
+    [Fact]
+    public void EveryPreset_HasTranslatedName()
+    {
+        foreach (var p in ThemePreset.All) Assert.NotEqual(p.Id, p.Name); // sin texto en CoreText.resx se mostraría el id
+        Assert.Equal("Neón", ThemePreset.All.Single(p => p.Id == "neon").Name);
     }
 
     [Fact]

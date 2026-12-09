@@ -9,18 +9,18 @@ sealed class QuickSettings : StackPanel
 {
     public QuickSettings(AppSettings s, IEnumerable<INotchModule> modules, Action<Func<AppSettings, AppSettings>> change, Action openFull)
     {
-        var more = new Button { Style = (Style)Application.Current.Resources["TabButton"], Content = Ui.Text("Todos los ajustes…", 11), Margin = new Thickness(0) };
+        var more = new Button { Style = (Style)Application.Current.Resources["TabButton"], Content = Ui.Text(Strings.AllSettings, 11), Margin = new Thickness(0) };
         more.Click += (_, _) => openFull();
         DockPanel.SetDock(more, Dock.Right);
-        Children.Add(new DockPanel { Margin = new Thickness(0, 0, 0, 6), Children = { more, Ui.Header("AJUSTES RÁPIDOS") } });
+        Children.Add(new DockPanel { Margin = new Thickness(0, 0, 0, 6), Children = { more, Ui.Header(Strings.QuickSettings.ToUpperInvariant()) } });
 
-        Children.Add(Label("Tema"));
+        Children.Add(Label(Strings.Theme));
         var themes = new WrapPanel();
         foreach (var p in ThemePreset.All)
             themes.Children.Add(Ui.PresetCard(p, p.Matches(s.Theme), null, () => change(x => x with { Theme = p.Apply(x.Theme) })));
         Children.Add(themes);
 
-        Children.Add(Label("Módulos"));
+        Children.Add(Label(Strings.Modules));
         var chips = new WrapPanel();
         foreach (var m in modules)
         {
@@ -33,9 +33,9 @@ sealed class QuickSettings : StackPanel
         }
         Children.Add(chips);
 
-        Children.Add(Label("Distribución"));
+        Children.Add(Label(Strings.Layout));
         var layouts = new WrapPanel();
-        foreach (var (id, name) in new[] { ("auto", "Automática"), ("columns", "Columnas"), ("tabs", "Pestañas") })
+        foreach (var (id, name) in new[] { ("auto", Strings.LayoutAuto), ("columns", Strings.LayoutColumns), ("tabs", Strings.LayoutTabs) })
             layouts.Children.Add(Chip(name, s.Layout == id, () => change(x => x with { Layout = id })));
         Children.Add(layouts);
     }

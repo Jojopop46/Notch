@@ -100,13 +100,13 @@ sealed class WeatherModule : INotchModule
         compactTemp.Text = $"{w.Temp:0}°";
         bigTemp.Text = $"{w.Temp:0}{unit}";
         desc.Text = WeatherIcon.Describe(w.Code);
-        var culture = new System.Globalization.CultureInfo("es-ES");
+        var culture = System.Globalization.CultureInfo.CurrentUICulture;
         foreach (var d in w.Days)
         {
             var icon = Ui.Text(WeatherIcon.For(d.Code), 13);
             icon.FontFamily = Symbols;
             icon.Width = 24;
-            var name = Ui.Text(d.Date == DateOnly.FromDateTime(DateTime.Today) ? "Hoy" : culture.TextInfo.ToTitleCase(d.Date.ToString("ddd", culture)), 12);
+            var name = Ui.Text(d.Date == DateOnly.FromDateTime(DateTime.Today) ? Strings.Today : culture.TextInfo.ToTitleCase(d.Date.ToString("ddd", culture)), 12);
             name.Width = 44;
             days.Children.Add(new StackPanel
             {

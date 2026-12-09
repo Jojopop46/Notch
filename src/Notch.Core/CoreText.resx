@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Theme_dark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="Theme_translucent" xml:space="preserve"><value>Translúcido</value></data>
+  <data name="Theme_neon" xml:space="preserve"><value>Neón</value></data>
+  <data name="Theme_midnight" xml:space="preserve"><value>Medianoche</value></data>
+  <data name="Theme_forest" xml:space="preserve"><value>Bosque</value></data>
+  <data name="Theme_sunset" xml:space="preserve"><value>Atardecer</value></data>
+  <data name="Theme_light" xml:space="preserve"><value>Claro</value></data>
+  <data name="Sky_Clear" xml:space="preserve"><value>Despejado</value></data>
+  <data name="Sky_PartlyCloudy" xml:space="preserve"><value>Parcialmente nublado</value></data>
+  <data name="Sky_Cloudy" xml:space="preserve"><value>Nublado</value></data>
+  <data name="Sky_Fog" xml:space="preserve"><value>Niebla</value></data>
+  <data name="Sky_Drizzle" xml:space="preserve"><value>Llovizna</value></data>
+  <data name="Sky_Rain" xml:space="preserve"><value>Lluvia</value></data>
+  <data name="Sky_Snow" xml:space="preserve"><value>Nieve</value></data>
+  <data name="Sky_Showers" xml:space="preserve"><value>Chubascos</value></data>
+  <data name="Sky_Storm" xml:space="preserve"><value>Tormenta</value></data>
+</root>

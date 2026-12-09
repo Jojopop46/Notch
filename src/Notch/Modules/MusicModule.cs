@@ -53,7 +53,7 @@ sealed class MusicModule : INotchModule
         title.MaxHeight = 42; // máximo dos líneas
         compactText.VerticalAlignment = VerticalAlignment.Center;
 
-        playPause = Ui.IconButton("", "Reproducir/Pausar", () => Do(s => s.TryTogglePlayPauseAsync().AsTask()));
+        playPause = Ui.IconButton("", Strings.PlayPause, () => Do(s => s.TryTogglePlayPauseAsync().AsTask()));
         playPause.Width = playPause.Height = 40;
         playPause.FontSize = 18;
         controls = new StackPanel
@@ -62,9 +62,9 @@ sealed class MusicModule : INotchModule
             HorizontalAlignment = HorizontalAlignment.Center,
             Children =
             {
-                Ui.IconButton("", "Anterior", () => Do(s => s.TrySkipPreviousAsync().AsTask())),
+                Ui.IconButton("", Strings.Previous, () => Do(s => s.TrySkipPreviousAsync().AsTask())),
                 playPause,
-                Ui.IconButton("", "Siguiente", () => Do(s => s.TrySkipNextAsync().AsTask())),
+                Ui.IconButton("", Strings.Next, () => Do(s => s.TrySkipNextAsync().AsTask())),
             },
         };
 
