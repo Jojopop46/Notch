@@ -16,7 +16,7 @@ sealed class NotesModule : INotchModule
     public UIElement Compact { get; } = new Border();
     public UIElement Expanded { get; }
     public bool HasCompactContent => false;
-    public bool KeepsOpen => editor.IsKeyboardFocusWithin;
+    public bool KeepsOpen => editor.IsKeyboardFocusWithin || search.IsKeyboardFocusWithin;
     public event Action? CompactChanged { add { } remove { } }
 
     readonly NotesStore store = new(Paths.Notes);
@@ -24,6 +24,8 @@ sealed class NotesModule : INotchModule
     readonly StackPanel list = new();
     readonly ScrollViewer listView;
     readonly TextBox editor = new() { Style = (Style)Application.Current.Resources["NoteBox"] };
+    readonly TextBox search = new() { Style = (Style)Application.Current.Resources["NoteBox"], AcceptsReturn = false, Margin = new Thickness(0, 0, 0, 6), Visibility = Visibility.Collapsed };
+    readonly Button pin;
     readonly Grid editView;
     readonly DispatcherTimer saveTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     Guid? editing;
@@ -33,10 +35,12 @@ sealed class NotesModule : INotchModule
         listView = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = list };
 
         var back = Ui.IconButton("", Strings.Back, CloseEditor);
-        var delete = Ui.IconButton("", Strings.DeleteNote, DeleteCurrent);
-        var editBar = new DockPanel { Children = { back, delete } };
+        var delete = Ui.IconButton("\uE74D", Strings.DeleteNote, DeleteCurrent);
+        pin = Ui.IconButton("\uE718", Strings.Pin, TogglePin);
+        var task = Ui.IconButton("\uE73A", Strings.AddTask, AddTask);
+        var tools = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { pin, task, delete } };
+        var editBar = new DockPanel { Children = { back, tools } };
         DockPanel.SetDock(back, Dock.Left);
-        delete.HorizontalAlignment = HorizontalAlignment.Right;
         editView = new Grid { Visibility = Visibility.Collapsed };
         editView.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         editView.RowDefinitions.Add(new RowDefinition());
@@ -45,18 +49,27 @@ sealed class NotesModule : INotchModule
         editView.Children.Add(editor);
 
         var add = Ui.IconButton("", Strings.NewNote, NewNote);
-        add.Width = add.Height = 24;
-        add.FontSize = 11;
-        var head = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Children = { add, title } };
+        Small(add);
+        var find = Small(Ui.IconButton("\uE721", Strings.SearchNotes, ToggleSearch));
+        var export = Small(Ui.IconButton("\uEDE1", Strings.ExportNotes, Export));
+        var head = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Children = { add, export, find, title } };
         DockPanel.SetDock(add, Dock.Right);
+        DockPanel.SetDock(export, Dock.Right);
+        DockPanel.SetDock(find, Dock.Right);
+        search.ToolTip = Strings.SearchNotes;
+        search.TextChanged += (_, _) => RenderList();
+        search.KeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) ToggleSearch(); };
         title.VerticalAlignment = VerticalAlignment.Center;
 
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition());
-        Grid.SetRow(listView, 1);
-        Grid.SetRow(editView, 1);
+        Grid.SetRow(search, 1);
+        Grid.SetRow(listView, 2);
+        Grid.SetRow(editView, 2);
         root.Children.Add(head);
+        root.Children.Add(search);
         root.Children.Add(listView);
         root.Children.Add(editView);
         Expanded = root;
@@ -77,6 +90,53 @@ sealed class NotesModule : INotchModule
         else SaveNow();
     }
 
+    static readonly FontFamily IconFont = new("Segoe MDL2 Assets");
+
+    static Button Small(Button b) { b.Width = b.Height = 24; b.FontSize = 11; return b; }
+
+    void ToggleSearch()
+    {
+        var show = search.Visibility != Visibility.Visible;
+        search.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        search.Text = "";
+        if (show) { if (editing is not null) CloseEditor(); search.Focus(); }
+    }
+
+    void TogglePin()
+    {
+        if (editing is not Guid id) return;
+        var pinned = !(store.All.FirstOrDefault(n => n.Id == id)?.Pinned ?? false);
+        if (Safe(() => store.SetPinned(id, pinned))) ShowPin(pinned);
+    }
+
+    void ShowPin(bool pinned)
+    {
+        pin.Content = pinned ? "\uE77A" : "\uE718";
+        pin.ToolTip = pinned ? Strings.Unpin : Strings.Pin;
+    }
+
+    // Pone "[ ] " al inicio de la línea del cursor (si no es ya una tarea).
+    void AddTask()
+    {
+        var caret = editor.CaretIndex;
+        var start = caret == 0 ? 0 : editor.Text.LastIndexOf('\n', caret - 1) + 1;
+        if (NoteTasks.Parse(editor.Text[start..].Split('\n')[0]).Count == 0)
+        {
+            editor.Text = editor.Text.Insert(start, "[ ] ");
+            caret += 4;
+        }
+        editor.Focus();
+        editor.CaretIndex = caret;
+    }
+
+    void Export()
+    {
+        var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Strings.NotesExportFile);
+        SaveNow();
+        if (Safe(() => File.WriteAllText(file, store.ExportText())))
+            System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{file}\"");
+    }
+
     void NewNote()
     {
         Note? n = null;
@@ -87,6 +147,7 @@ sealed class NotesModule : INotchModule
     {
         editing = n.Id;
         editor.Text = n.Text;
+        ShowPin(n.Pinned);
         listView.Visibility = Visibility.Collapsed;
         editView.Visibility = Visibility.Visible;
         editor.Focus();
@@ -138,16 +199,31 @@ sealed class NotesModule : INotchModule
     void RenderList()
     {
         list.Children.Clear();
-        if (store.All.Count == 0)
+        var notes = store.Search(search.Text);
+        if (notes.Count == 0)
         {
-            var empty = Ui.Text(Strings.NotesEmpty, 12, dim: true);
+            var empty = Ui.Text(store.All.Count == 0 ? Strings.NotesEmpty : Strings.NoResults, 12, dim: true);
             empty.TextWrapping = TextWrapping.Wrap;
             list.Children.Add(empty);
             return;
         }
-        foreach (var n in store.All)
+        foreach (var n in notes)
         {
             var firstLine = n.Text.Split('\n', 2)[0].Trim();
+            if (NoteTasks.Parse(firstLine).Count > 0) firstLine = firstLine[3..].Trim();
+            var body = new StackPanel();
+            var line = Ui.Text(firstLine.Length == 0 ? "…" : firstLine, 12);
+            line.TextTrimming = TextTrimming.CharacterEllipsis;
+            if (n.Pinned) line.Inlines.InsertBefore(line.Inlines.FirstInline, new System.Windows.Documents.Run("  ") { FontFamily = IconFont, FontSize = 10 });
+            body.Children.Add(line);
+            foreach (var t in NoteTasks.Parse(n.Text).Where(t => t.Line > 0).Take(5))
+            {
+                var box = new CheckBox { IsChecked = t.Done, Content = t.Label, FontSize = 11, Margin = new Thickness(0, 2, 0, 0) };
+                box.Themed(Control.ForegroundProperty, "Fg");
+                box.Click += (_, _) => { Safe(() => store.Update(n.Id, NoteTasks.Toggle(n.Text, t.Line))); RenderList(); };
+                body.Children.Add(box);
+            }
+            body.Children.Add(Ui.Text(n.Modified.ToString("dd MMM HH:mm"), 10, dim: true));
             var item = new Button
             {
                 Style = null,
@@ -156,14 +232,7 @@ sealed class NotesModule : INotchModule
                 Padding = new Thickness(8, 5, 8, 5),
                 Margin = new Thickness(0, 0, 0, 4),
                 Cursor = System.Windows.Input.Cursors.Hand,
-                Content = new StackPanel
-                {
-                    Children =
-                    {
-                        Ui.Text(firstLine.Length == 0 ? "…" : firstLine, 12),
-                        Ui.Text(n.Modified.ToString("dd MMM HH:mm"), 10, dim: true),
-                    },
-                },
+                Content = body,
                 Template = FlatTemplate,
             };
             item.Themed(Control.BackgroundProperty, "Faint").Themed(Control.ForegroundProperty, "Fg");

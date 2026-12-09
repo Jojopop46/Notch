@@ -118,4 +118,11 @@ Detalles en {1}</value></data>
   <data name="SessionsToday" xml:space="preserve"><value>Sesiones hoy: {0}</value></data>
   <data name="RainAt" xml:space="preserve"><value>Lluvia probable a las {0}</value></data>
   <data name="RainNow" xml:space="preserve"><value>Lluvia probable ahora</value></data>
+  <data name="Pin" xml:space="preserve"><value>Fijar arriba</value></data>
+  <data name="Unpin" xml:space="preserve"><value>Dejar de fijar</value></data>
+  <data name="AddTask" xml:space="preserve"><value>Añadir casilla de tarea</value></data>
+  <data name="ExportNotes" xml:space="preserve"><value>Exportar todas a .txt</value></data>
+  <data name="NotesExportFile" xml:space="preserve"><value>Notas de Notch.txt</value></data>
+  <data name="NoResults" xml:space="preserve"><value>Sin resultados.</value></data>
+  <data name="SearchNotes" xml:space="preserve"><value>Buscar en las notas</value></data>
 </root>
