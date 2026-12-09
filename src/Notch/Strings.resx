@@ -116,4 +116,6 @@ Detalles en {1}</value></data>
   <data name="ThemeNotChanged" xml:space="preserve"><value>{0}: no se cambió nada.</value></data>
   <data name="PomodoroAuto" xml:space="preserve"><value>Encadenar trabajo y descanso sin pausa</value></data>
   <data name="SessionsToday" xml:space="preserve"><value>Sesiones hoy: {0}</value></data>
+  <data name="RainAt" xml:space="preserve"><value>Lluvia probable a las {0}</value></data>
+  <data name="RainNow" xml:space="preserve"><value>Lluvia probable ahora</value></data>
 </root>

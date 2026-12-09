@@ -1,6 +1,7 @@
 ﻿using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Notch.Core;
@@ -29,7 +30,9 @@ sealed class WeatherModule : INotchModule
     readonly TextBlock bigIcon = Ui.Text(size: 34);
     readonly TextBlock bigTemp = Ui.Text(size: 30, weight: FontWeights.Light);
     readonly TextBlock desc = Ui.Text(size: 12, dim: true);
-    readonly StackPanel days = new() { Margin = new Thickness(0, 10, 0, 0) };
+    readonly UniformGrid hours = new() { Rows = 1, Margin = new Thickness(0, 10, 0, 0) };
+    readonly TextBlock rain = Ui.Text(size: 12, weight: FontWeights.SemiBold);
+    readonly StackPanel days = new() { Margin = new Thickness(0, 8, 0, 0) };
     readonly TextBlock message = Ui.Text(size: 12, dim: true);
     AppSettings s = AppSettings.Default;
 
@@ -52,7 +55,9 @@ sealed class WeatherModule : INotchModule
             Margin = new Thickness(0, 8, 0, 0),
             Children = { bigIcon, new StackPanel { Margin = new Thickness(10, 0, 0, 0), Children = { bigTemp, desc } } },
         };
-        Expanded = new StackPanel { Children = { header, now, days, message } };
+        rain.Margin = new Thickness(0, 6, 0, 0);
+        rain.Themed(TextBlock.ForegroundProperty, "Accent");
+        Expanded = new StackPanel { Children = { header, now, hours, rain, days, message } };
         refresh.Tick += async (_, _) => await Load();
         clockTimer.Tick += (_, _) => compactClock.Text = DateTime.Now.ToString("HH:mm");
         compactClock.Text = DateTime.Now.ToString("HH:mm");
@@ -88,6 +93,8 @@ sealed class WeatherModule : INotchModule
     void Show(WeatherNow? w, string emptyMessage)
     {
         days.Children.Clear();
+        hours.Children.Clear();
+        rain.Text = "";
         if (w is null)
         {
             bigIcon.Text = bigTemp.Text = desc.Text = compactIcon.Text = compactTemp.Text = "";
@@ -101,6 +108,17 @@ sealed class WeatherModule : INotchModule
         bigTemp.Text = $"{w.Temp:0}{unit}";
         desc.Text = WeatherIcon.Describe(w.Code);
         var culture = System.Globalization.CultureInfo.CurrentUICulture;
+        var nowTime = DateTime.Now;
+        foreach (var h in (w.Hours ?? []).Where(h => h.Time.AddHours(1) > nowTime).Take(6))
+        {
+            var icon = Ui.Text(WeatherIcon.For(h.Code), 13);
+            icon.FontFamily = Symbols;
+            var cell = new StackPanel { Children = { Ui.Text(h.Time.ToString("HH", culture), 11, dim: true), icon, Ui.Text($"{h.Temp:0}°", 12) } };
+            foreach (TextBlock t in cell.Children) t.HorizontalAlignment = HorizontalAlignment.Center;
+            hours.Children.Add(cell);
+        }
+        if (WeatherAlerts.RainSoon(w, nowTime) is { } r)
+            rain.Text = "☂ " + (r.Time <= nowTime ? Strings.RainNow : string.Format(Strings.RainAt, r.Time.ToString("HH:mm", culture)));
         foreach (var d in w.Days)
         {
             var icon = Ui.Text(WeatherIcon.For(d.Code), 13);

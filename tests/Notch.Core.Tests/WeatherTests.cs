@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using Notch.Core;
 
 namespace Notch.Core.Tests;
@@ -34,6 +34,31 @@ public class WeatherTests : IDisposable
         Assert.Equal(24.4, w.Days[1].Max);
         Assert.Equal(9.1, w.Days[1].Min);
         Assert.Equal(2, w.Days[1].Code);
+    }
+
+    [Fact]
+    public void ParseForecast_ReadsHours()
+    {
+        var w = OpenMeteo.ParseForecast(Fixture("forecast-hourly.json"));
+        Assert.Equal(12, w.Hours!.Length);
+        Assert.Equal(new DateTime(2026, 12, 9, 17, 0, 0), w.Hours[2].Time);
+        Assert.Equal(23.3, w.Hours[2].Temp);
+        Assert.Equal(61, w.Hours[2].Code);
+        Assert.Equal(70, w.Hours[2].RainChance);
+        Assert.Equal(0, w.Hours[5].RainChance); // null en la API
+    }
+
+    [Fact]
+    public void ParseForecast_WithoutHourly_HasNoHours() =>
+        Assert.Empty(OpenMeteo.ParseForecast(Fixture("forecast.json")).Hours!);
+
+    [Fact]
+    public void RainSoon_FindsFirstRainyHourWithinThreeHours()
+    {
+        var w = OpenMeteo.ParseForecast(Fixture("forecast-hourly.json"));
+        Assert.Equal(new DateTime(2026, 12, 9, 17, 0, 0), WeatherAlerts.RainSoon(w, new DateTime(2026, 12, 9, 15, 20, 0))!.Time);
+        Assert.Null(WeatherAlerts.RainSoon(w, new DateTime(2026, 12, 9, 19, 30, 0))); // ya pasó y no vuelve a llover
+        Assert.Null(WeatherAlerts.RainSoon(w with { Hours = null }, new DateTime(2026, 12, 9, 15, 20, 0))); // caché antigua
     }
 
     [Fact]
