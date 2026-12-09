@@ -14,10 +14,10 @@ No hace falta instalar .NET. Como el ejecutable no está firmado, Windows puede 
 - Clic derecho en el ícono de la bandeja → **Ajustes**: ciudad, colores, tamaño, módulos, atajo e inicio con Windows.
 - Ajustes → **Módulos → Distribución**: *Automática* (columnas hasta 3 módulos, luego pestañas), *Columnas* o *Pestañas*.
 - `Notch.exe --settings` abre los Ajustes (también si la notch ya está abierta).
-- **Música:** cualquier app que muestre controles de medios en Windows (Spotify, YouTube en el navegador, Apple Music…).
-- **Clima:** datos de [Open-Meteo](https://open-meteo.com), sin cuenta ni clave. Sin conexión muestra el último dato.
-- **Notas:** se guardan solas al escribir.
-- **Pomodoro** (actívalo en Ajustes → Módulos): temporizador de trabajo y descanso; mientras corre, la notch cerrada muestra la cuenta atrás. Duraciones en Ajustes → Módulos.
+- **Música:** cualquier app que muestre controles de medios en Windows (Spotify, YouTube en el navegador, Apple Music…). Clic en la barra para saltar a ese punto (si la app lo permite), volumen de Windows debajo de los controles, y la barra toma el color de la carátula.
+- **Clima:** datos de [Open-Meteo](https://open-meteo.com), sin cuenta ni clave. Muestra las próximas 6 horas y avisa si es probable que llueva en las 3 siguientes. Sin conexión muestra el último dato.
+- **Notas:** se guardan solas al escribir. La lupa busca (sin importar mayúsculas ni acentos). En el editor puedes fijar la nota arriba y añadir casillas de tarea (líneas que empiezan con `[ ]`), que se marcan desde la lista. La flecha exporta todas a `Documentos\Notas de Notch.txt`.
+- **Pomodoro** (actívalo en Ajustes → Módulos): temporizador de trabajo y descanso; mientras corre, la notch cerrada muestra la cuenta atrás. En Ajustes → Módulos eliges las duraciones y si trabajo y descanso se encadenan sin pausa. Cuenta las sesiones de trabajo terminadas en el día.
 - **Sistema** (actívalo en Ajustes → Módulos): uso de CPU, memoria y batería.
 - **Notificaciones** (actívalo en Ajustes → Módulos): los avisos de Windows aparecen unos segundos en la notch cerrada, y al abrirla ves los últimos y puedes descartarlos, abrir su app con un clic o silenciar esa app (se reactiva en Ajustes → Comportamiento). Si Windows no da permiso: *Configuración → Privacidad y seguridad → Notificaciones*. Ojo al compartir pantalla: el texto del aviso se ve.
 
