@@ -71,4 +71,30 @@ static class Ui
         b.Click += (_, _) => onClick();
         return b;
     }
+
+    // Plantilla sin el cromado azul de Windows para los elementos de la lista.
+    public static readonly ControlTemplate FlatTemplate = BuildFlatTemplate();
+    static ControlTemplate BuildFlatTemplate()
+    {
+        var border = new FrameworkElementFactory(typeof(Border));
+        border.SetValue(Border.CornerRadiusProperty, new CornerRadius(6));
+        border.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding("Background") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+        border.SetBinding(Border.PaddingProperty, new System.Windows.Data.Binding("Padding") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
+        border.AppendChild(new FrameworkElementFactory(typeof(ContentPresenter)));
+        return new ControlTemplate(typeof(Button)) { VisualTree = border };
+    }
+
+    /// <summary>Elemento de lista plano con el fondo suave del tema.</summary>
+    public static Button ListItem(object content, Action onClick)
+    {
+        var b = new Button
+        {
+            BorderThickness = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Left,
+            Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(0, 0, 0, 4),
+            Cursor = System.Windows.Input.Cursors.Hand, Content = content, Template = FlatTemplate,
+        };
+        b.Themed(Control.BackgroundProperty, "Faint").Themed(Control.ForegroundProperty, "Fg");
+        b.Click += (_, _) => onClick();
+        return b;
+    }
 }

@@ -20,6 +20,10 @@ No hace falta instalar .NET. Como el ejecutable no está firmado, Windows puede 
 - **Pomodoro** (actívalo en Ajustes → Módulos): temporizador de trabajo y descanso; mientras corre, la notch cerrada muestra la cuenta atrás. En Ajustes → Módulos eliges las duraciones y si trabajo y descanso se encadenan sin pausa. Cuenta las sesiones de trabajo terminadas en el día.
 - **Sistema** (actívalo en Ajustes → Módulos): uso de CPU, memoria y batería.
 - **Notificaciones** (actívalo en Ajustes → Módulos): los avisos de Windows aparecen unos segundos en la notch cerrada, y al abrirla ves los últimos y puedes descartarlos, abrir su app con un clic o silenciar esa app (se reactiva en Ajustes → Comportamiento). Si Windows no da permiso: *Configuración → Privacidad y seguridad → Notificaciones*. Ojo al compartir pantalla: el texto del aviso se ve.
+- **Portapapeles** (actívalo en Ajustes → Módulos): los últimos 8 textos copiados; un clic los vuelve a copiar. Solo vive en memoria (se borra al cerrar Notch) e ignora lo que los gestores de contraseñas marcan como privado.
+- **Lanzador** (actívalo en Ajustes → Módulos): arrastra apps, accesos directos o carpetas a la notch para tenerlos a un clic. Clic derecho en uno para quitarlo.
+- **Bandeja** (actívalo en Ajustes → Módulos): arrastra archivos a la notch para tenerlos a mano y después arrástralos a otra carpeta o app. Guarda solo la ruta (no copia el archivo) y se vacía al cerrar Notch.
+- **Micrófono y cámara** (actívalo en Ajustes → Módulos): cuando una app los usa, la notch cerrada lo muestra con un punto naranja (micrófono) o verde (cámara) y el nombre de la app.
 
 ## Temas
 Hay 7 estilos listos (Oscuro, Translúcido, Neón, Medianoche, Bosque, Atardecer y Claro) en Ajustes → **Temas** y en los ajustes rápidos. Cambian colores, color de texto y esquinas; conservan tus tamaños y fuente. El color de texto también se elige a mano en Ajustes → Apariencia. Los temas exportados con versiones anteriores siguen funcionando (con texto blanco).

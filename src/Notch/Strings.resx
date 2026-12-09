@@ -128,4 +128,19 @@ Detalles en {1}</value></data>
   <data name="Volume" xml:space="preserve"><value>Volumen</value></data>
   <data name="Mute" xml:space="preserve"><value>Silenciar o activar el sonido</value></data>
   <data name="Seek" xml:space="preserve"><value>Haz clic para saltar a ese punto</value></data>
+  <data name="Clipboard" xml:space="preserve"><value>Portapapeles</value></data>
+  <data name="ClipboardEmpty" xml:space="preserve"><value>Copia un texto y aparecerá aquí. Solo se guarda mientras Notch está abierta.</value></data>
+  <data name="CopyAgain" xml:space="preserve"><value>Clic para volver a copiar</value></data>
+  <data name="ClearAll" xml:space="preserve"><value>Borrar todo</value></data>
+  <data name="Launcher" xml:space="preserve"><value>Lanzador</value></data>
+  <data name="LauncherEmpty" xml:space="preserve"><value>Arrastra aquí apps, accesos directos o carpetas.</value></data>
+  <data name="RemoveFromLauncher" xml:space="preserve"><value>Quitar del lanzador</value></data>
+  <data name="Shelf" xml:space="preserve"><value>Bandeja</value></data>
+  <data name="ShelfEmpty" xml:space="preserve"><value>Arrastra archivos aquí para tenerlos a mano y después arrástralos adonde quieras.</value></data>
+  <data name="RemoveFromShelf" xml:space="preserve"><value>Quitar de la bandeja</value></data>
+  <data name="Devices" xml:space="preserve"><value>Micrófono y cámara</value></data>
+  <data name="Microphone" xml:space="preserve"><value>Micrófono</value></data>
+  <data name="Camera" xml:space="preserve"><value>Cámara</value></data>
+  <data name="DevicesIdle" xml:space="preserve"><value>Ninguna app usa el micrófono ni la cámara.</value></data>
+  <data name="InUseBy" xml:space="preserve"><value>{0} en uso: {1}</value></data>
 </root>

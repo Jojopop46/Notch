@@ -99,7 +99,8 @@ public partial class App : Application
     IEnumerable<INotchModule> CreateModules() =>
         [new Modules.MusicModule(), new Modules.WeatherModule(Http), new Modules.NotesModule(),
          new Modules.PomodoroModule(), new Modules.SystemModule(),
-         new Modules.NotificationsModule(ChangeFromNotch)];
+         new Modules.NotificationsModule(ChangeFromNotch), new Modules.ClipboardModule(),
+         new Modules.LauncherModule(ChangeFromNotch), new Modules.ShelfModule(), new Modules.DevicesModule()];
 
     SettingsWindow? settingsWindow;
 

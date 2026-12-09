@@ -30,6 +30,7 @@ public sealed class NotchWindow : Window
     AppSettings s;
     HwndSource? source;
     bool expanded, paused;
+    DateTime lastDrag;
 
     public event Action<string>? HotkeyFailed;
     public event Action? SettingsRequested;
@@ -61,13 +62,17 @@ public sealed class NotchWindow : Window
 
         shell.MouseEnter += (_, _) => { collapseTimer.Stop(); if (s.OpenOnHover) Expand(); };
         shell.MouseLeave += (_, _) => collapseTimer.Start();
+        // Arrastrar archivos encima la abre (bandeja, lanzador); durante el arrastre no llegan eventos de mouse,
+        // así que se recuerda el último paso para no cerrarla a mitad.
+        shell.AllowDrop = true;
+        shell.PreviewDragOver += (_, _) => { lastDrag = DateTime.Now; collapseTimer.Start(); if (!expanded) Expand(); };
         // Clic también abre: es la vía que queda si el hover está apagado y el atajo ocupado.
         shell.MouseLeftButtonDown += (_, _) => { if (!expanded) { Expand(); collapseTimer.Start(); } };
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         Deactivated += (_, _) => collapseTimer.Start();
         collapseTimer.Tick += (_, _) =>
         {
-            if (shell.IsMouseOver || active.Any(m => m.KeepsOpen)) return; // reintenta en el siguiente tick
+            if (shell.IsMouseOver || DateTime.Now - lastDrag < TimeSpan.FromSeconds(1) || active.Any(m => m.KeepsOpen)) return; // reintenta en el siguiente tick
             collapseTimer.Stop();
             Collapse();
         };

@@ -15,7 +15,8 @@ public sealed class SettingsWindow : Window
     {
         ["music"] = Strings.Music, ["weather"] = Strings.Weather, ["notes"] = Strings.Notes,
         ["pomodoro"] = Strings.Pomodoro, ["system"] = Strings.SystemStatus,
-        ["notifications"] = Strings.Notifications,
+        ["notifications"] = Strings.Notifications, ["clipboard"] = Strings.Clipboard,
+        ["launcher"] = Strings.Launcher, ["shelf"] = Strings.Shelf, ["devices"] = Strings.Devices,
     };
 
     readonly Action<AppSettings> save;

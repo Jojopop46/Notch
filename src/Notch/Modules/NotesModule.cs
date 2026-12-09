@@ -238,23 +238,11 @@ sealed class NotesModule : INotchModule
                 Margin = new Thickness(0, 0, 0, 4),
                 Cursor = System.Windows.Input.Cursors.Hand,
                 Content = body,
-                Template = FlatTemplate,
+                Template = Ui.FlatTemplate,
             };
             item.Themed(Control.BackgroundProperty, "Faint").Themed(Control.ForegroundProperty, "Fg");
             item.Click += (_, _) => Open(n);
             list.Children.Add(item);
         }
-    }
-
-    // Plantilla sin el cromado azul de Windows para los elementos de la lista.
-    static readonly ControlTemplate FlatTemplate = BuildFlatTemplate();
-    static ControlTemplate BuildFlatTemplate()
-    {
-        var border = new FrameworkElementFactory(typeof(Border));
-        border.SetValue(Border.CornerRadiusProperty, new CornerRadius(6));
-        border.SetBinding(Border.BackgroundProperty, new System.Windows.Data.Binding("Background") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
-        border.SetBinding(Border.PaddingProperty, new System.Windows.Data.Binding("Padding") { RelativeSource = System.Windows.Data.RelativeSource.TemplatedParent });
-        border.AppendChild(new FrameworkElementFactory(typeof(ContentPresenter)));
-        return new ControlTemplate(typeof(Button)) { VisualTree = border };
     }
 }
