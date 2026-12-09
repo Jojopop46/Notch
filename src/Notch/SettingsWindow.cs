@@ -17,10 +17,12 @@ public sealed class SettingsWindow : Window
         ["pomodoro"] = Strings.Pomodoro, ["system"] = Strings.SystemStatus,
         ["notifications"] = Strings.Notifications, ["clipboard"] = Strings.Clipboard,
         ["launcher"] = Strings.Launcher, ["shelf"] = Strings.Shelf, ["devices"] = Strings.Devices,
+        ["calendar"] = Strings.Calendar,
     };
 
     readonly Action<AppSettings> save;
     readonly WeatherService weather;
+    readonly HttpClient http;
     AppSettings s;
     readonly TabControl tabs = new() { Margin = new Thickness(10) };
     bool loading;
@@ -32,6 +34,7 @@ public sealed class SettingsWindow : Window
         s = settings;
         this.save = save;
         this.hotkeyRegistered = hotkeyRegistered;
+        this.http = http;
         weather = new WeatherService(http, Paths.WeatherCache);
         Title = $"{App.AppName} — {Strings.Settings}";
         Width = 520;
@@ -64,6 +67,7 @@ public sealed class SettingsWindow : Window
         tabs.Items.Add(Tab(Strings.Modules, ModulesPage()));
         tabs.Items.Add(Tab(Strings.TabBehavior, BehaviorPage()));
         tabs.Items.Add(Tab(Strings.Weather, WeatherPage()));
+        tabs.Items.Add(Tab(Strings.Calendar, CalendarPage()));
         tabs.Items.Add(Tab(Strings.TabThemes, ThemesPage()));
         tabs.SelectedIndex = Math.Max(0, selected);
         loading = false;
@@ -303,6 +307,61 @@ public sealed class SettingsWindow : Window
                 status,
                 Row(Strings.Units, new StackPanel { Orientation = Orientation.Horizontal, Children = { c, f } }),
                 new TextBlock { Foreground = Brushes.Gray, Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap, Text = Strings.WeatherSource },
+            },
+        };
+    }
+
+    UIElement CalendarPage()
+    {
+        var url = new PasswordBox { VerticalContentAlignment = VerticalAlignment.Center }; // no se muestra: es privada
+        var connected = Secrets.Unprotect(s.CalendarSecret).Length > 0;
+        var status = new TextBlock { Margin = new Thickness(0, 6, 0, 6), TextWrapping = TextWrapping.Wrap, Text = connected ? Strings.CalendarConnected : Strings.CalendarNone };
+        var test = new Button { Content = Strings.CalendarSaveTest, Padding = new Thickness(12, 2, 12, 2), Margin = new Thickness(6, 0, 0, 0) };
+        var remove = new Button { Content = Strings.CalendarRemove, Padding = new Thickness(12, 2, 12, 2), Margin = new Thickness(6, 0, 0, 0), IsEnabled = connected };
+        void Show(string text, Brush color) { status.Text = text; status.Foreground = color; }
+
+        test.Click += async (_, _) =>
+        {
+            if (CalendarFeed.NormalizeUrl(url.Password) is not { } address) { Show(Strings.CalendarBadUrl, Brushes.Red); return; }
+            test.IsEnabled = false;
+            Show(Strings.CalendarTesting, Brushes.Gray);
+            try
+            {
+                var ics = await http.GetStringAsync(address);
+                var count = (await Task.Run(() => CalendarFeed.Upcoming(ics, DateTime.Now, TimeSpan.FromDays(7), max: 500))).Count;
+                // Se guarda solo si funcionó; y se activa el módulo para que se vea en la notch.
+                Update(x => x with
+                {
+                    CalendarSecret = Secrets.Protect(address),
+                    Modules = x.Modules.Contains("calendar") ? x.Modules : [.. x.Modules, "calendar"],
+                });
+                url.Clear();
+                remove.IsEnabled = true;
+                Show(string.Format(Strings.CalendarOkCount, count), Brushes.Green);
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode is not null) { Show(Strings.CalendarRejected, Brushes.Red); }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException) { Show(Strings.NoConnection, Brushes.Red); }
+            catch (FormatException) { Show(Strings.CalendarNotIcs, Brushes.Red); }
+            finally { test.IsEnabled = true; }
+        };
+        remove.Click += (_, _) =>
+        {
+            Update(x => x with { CalendarSecret = "" });
+            remove.IsEnabled = false;
+            Show(Strings.CalendarNone, Brushes.Gray);
+        };
+
+        var urlRow = new DockPanel { Children = { remove, test, url } };
+        DockPanel.SetDock(remove, Dock.Right);
+        DockPanel.SetDock(test, Dock.Right);
+        return new StackPanel
+        {
+            Children =
+            {
+                new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10), Text = Strings.CalendarHelp },
+                Row(Strings.CalendarUrl, urlRow),
+                status,
+                new TextBlock { Foreground = Brushes.Gray, Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap, Text = Strings.CalendarPrivacy },
             },
         };
     }

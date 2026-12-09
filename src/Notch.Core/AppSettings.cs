@@ -5,11 +5,12 @@ public record AppSettings(
     bool OpenOnHover, string Hotkey, string City, double Latitude, double Longitude,
     bool Fahrenheit, bool HideInFullscreen, bool StartWithWindows, string Layout = "auto",
     int PomodoroWork = 25, int PomodoroBreak = 5,
-    bool PulseOnEvents = true, string[] MutedApps = null!, bool PomodoroAuto = false, string[] Launchers = null!)
+    bool PulseOnEvents = true, string[] MutedApps = null!, bool PomodoroAuto = false, string[] Launchers = null!,
+    string CalendarSecret = "")
 {
     public static AppSettings Default { get; } = new(
         Theme.Default, 0, 0, ["music", "weather", "notes"],
-        true, "Ctrl+Alt+N", "", 0, 0, false, true, false, "auto", 25, 5, true, [], false, []);
+        true, "Ctrl+Alt+N", "", 0, 0, false, true, false, "auto", 25, 5, true, [], false, [], "");
 
     static int Minutes(int v, int fallback) => v <= 0 ? fallback : Math.Min(v, 180);
 
@@ -25,6 +26,7 @@ public record AppSettings(
         PomodoroBreak = Minutes(PomodoroBreak, 5),
         MutedApps = MutedApps ?? [],
         Launchers = Launchers ?? [],
+        CalendarSecret = CalendarSecret ?? "",
     };
 
     // Los records comparan arrays por referencia; Modules se compara por contenido.
@@ -36,7 +38,8 @@ public record AppSettings(
         && StartWithWindows == o.StartWithWindows && Layout == o.Layout
         && PomodoroWork == o.PomodoroWork && PomodoroBreak == o.PomodoroBreak
         && PulseOnEvents == o.PulseOnEvents && (MutedApps ?? []).SequenceEqual(o.MutedApps ?? [])
-        && PomodoroAuto == o.PomodoroAuto && (Launchers ?? []).SequenceEqual(o.Launchers ?? []);
+        && PomodoroAuto == o.PomodoroAuto && (Launchers ?? []).SequenceEqual(o.Launchers ?? [])
+        && CalendarSecret == o.CalendarSecret;
 
     public override int GetHashCode() => HashCode.Combine(Theme, City, Hotkey, Modules.Length);
 }

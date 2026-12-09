@@ -143,4 +143,25 @@ Detalles en {1}</value></data>
   <data name="Camera" xml:space="preserve"><value>Cámara</value></data>
   <data name="DevicesIdle" xml:space="preserve"><value>Ninguna app usa el micrófono ni la cámara.</value></data>
   <data name="InUseBy" xml:space="preserve"><value>{0} en uso: {1}</value></data>
+  <data name="Calendar" xml:space="preserve"><value>Calendario</value></data>
+  <data name="CalendarSetup" xml:space="preserve"><value>Pega la dirección iCal de tu calendario en Ajustes → Calendario.</value></data>
+  <data name="CalendarEmpty" xml:space="preserve"><value>Sin eventos hoy ni mañana.</value></data>
+  <data name="CalendarError" xml:space="preserve"><value>No se pudo leer el calendario; se reintenta en unos minutos.</value></data>
+  <data name="Now" xml:space="preserve"><value>Ahora</value></data>
+  <data name="InMinutes" xml:space="preserve"><value>en {0} min</value></data>
+  <data name="InHours" xml:space="preserve"><value>en {0} h {1} min</value></data>
+  <data name="AllDay" xml:space="preserve"><value>Todo el día</value></data>
+  <data name="Tomorrow" xml:space="preserve"><value>Mañana</value></data>
+  <data name="CalendarHelp" xml:space="preserve"><value>En Google Calendar (web): Configuración → elige tu calendario en «Configuración de mis calendarios» → Integrar el calendario → «Dirección secreta en formato iCal». Cópiala y pégala aquí. También sirve la dirección iCal de Outlook u otro calendario.</value></data>
+  <data name="CalendarUrl" xml:space="preserve"><value>Dirección iCal</value></data>
+  <data name="CalendarSaveTest" xml:space="preserve"><value>Guardar y probar</value></data>
+  <data name="CalendarRemove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="CalendarConnected" xml:space="preserve"><value>Calendario conectado.</value></data>
+  <data name="CalendarNone" xml:space="preserve"><value>Sin calendario configurado.</value></data>
+  <data name="CalendarTesting" xml:space="preserve"><value>Probando…</value></data>
+  <data name="CalendarBadUrl" xml:space="preserve"><value>La dirección debe empezar con https:// o webcal://.</value></data>
+  <data name="CalendarRejected" xml:space="preserve"><value>El servidor rechazó la dirección: revisa que la copiaste completa.</value></data>
+  <data name="CalendarNotIcs" xml:space="preserve"><value>Esa dirección no devuelve un calendario iCal.</value></data>
+  <data name="CalendarPrivacy" xml:space="preserve"><value>Quien tenga esa dirección puede leer tu calendario: no la compartas. Notch la guarda cifrada con tu usuario de Windows y solo la usa para leer eventos.</value></data>
+  <data name="CalendarOkCount" xml:space="preserve"><value>Conectado. Eventos en los próximos 7 días: {0}.</value></data>
 </root>
