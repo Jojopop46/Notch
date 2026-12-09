@@ -60,6 +60,22 @@ static class Win32
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     struct MONITORINFO { public int Size; public RECT Monitor, Work; public uint Flags; }
 
+    [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(POINT p, uint flags);
+    [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint x, out uint y);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
+
+    /// <summary>Escala (1 = 100 %) del monitor que contiene el punto, dado en píxeles reales.</summary>
+    public static double ScaleAt(int x, int y)
+    {
+        var m = MonitorFromPoint(new POINT { X = x, Y = y }, 2); // MONITOR_DEFAULTTONEAREST
+        return GetDpiForMonitor(m, 0, out var dpi, out _) == 0 ? dpi / 96.0 : 1; // 0 = MDT_EFFECTIVE_DPI
+    }
+
+    /// <summary>Mueve la ventana (píxeles reales) sin cambiar tamaño, orden ni foco.</summary>
+    public static void MoveTo(IntPtr hwnd, int x, int y) =>
+        SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, 0x1 | 0x4 | 0x10); // NOSIZE | NOZORDER | NOACTIVATE
+
     /// <summary>True si hay un juego/presentación (D3D, modo presentación) o la ventana activa cubre todo su monitor (video, F11).</summary>
     public static bool IsFullscreenAppRunning(IntPtr notchHwnd)
     {

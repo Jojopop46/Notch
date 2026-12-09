@@ -289,11 +289,19 @@ public sealed class NotchWindow : Window
     {
         var screens = Screen.AllScreens;
         var screen = screens[ScreenPicker.Pick(s.MonitorIndex, screens.Length, PrimaryIndex(screens))];
-        // shortcut: usa el DPI de la ventana actual; con monitores de DPI distinto puede quedar desplazada hasta moverla una vez.
-        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        var b = screen.Bounds;
-        Left = Placement.Left(b.Left / scale, b.Width / scale, Width, s.OffsetX);
-        Top = b.Top / scale;
+        var b = screen.Bounds; // píxeles reales: la app es "por monitor" (app.manifest)
+        if (source is null) return; // aún sin ventana: ApplySettings la coloca en Loaded
+        // Tamaño y desplazamiento en la escala del monitor de destino, no la del monitor donde está ahora.
+        var scale = Win32.ScaleAt(b.Left + b.Width / 2, b.Top + b.Height / 2);
+        var left = Placement.Left(b.Left, b.Width, Width * scale, s.OffsetX * scale);
+        Win32.MoveTo(source.Handle, (int)Math.Round(left), b.Top);
+    }
+
+    // Al pasar a un monitor con otra escala WPF redimensiona la ventana: hay que volver a centrarla.
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        Dispatcher.BeginInvoke(PlaceOnScreen);
     }
 
     public static int PrimaryIndex(Screen[] screens) => Math.Max(0, Array.FindIndex(screens, x => x.Primary));
