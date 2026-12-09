@@ -125,4 +125,7 @@ Detalles en {1}</value></data>
   <data name="NotesExportFile" xml:space="preserve"><value>Notas de Notch.txt</value></data>
   <data name="NoResults" xml:space="preserve"><value>Sin resultados.</value></data>
   <data name="SearchNotes" xml:space="preserve"><value>Buscar en las notas</value></data>
+  <data name="Volume" xml:space="preserve"><value>Volumen</value></data>
+  <data name="Mute" xml:space="preserve"><value>Silenciar o activar el sonido</value></data>
+  <data name="Seek" xml:space="preserve"><value>Haz clic para saltar a ese punto</value></data>
 </root>

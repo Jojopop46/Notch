@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Notch.Core;
 using Windows.Media.Control;
 using MediaManager = Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager;
 using MediaSession = Windows.Media.Control.GlobalSystemMediaTransportControlsSession;
@@ -31,7 +32,10 @@ sealed class MusicModule : INotchModule
     readonly Image art = new() { Width = 72, Height = 72, Stretch = Stretch.UniformToFill };
     readonly TextBlock title = Ui.Text(Strings.NothingPlaying, 15, FontWeights.SemiBold);
     readonly TextBlock artist = Ui.Text("", 12, dim: true);
-    readonly ProgressBar progress = new() { Style = (Style)Application.Current.Resources["ThinProgress"], Maximum = 1, Margin = new Thickness(0, 10, 0, 6) };
+    readonly ProgressBar progress = new() { Style = (Style)Application.Current.Resources["ThinProgress"], Maximum = 1 };
+    readonly Slider volume = new() { Style = (Style)Application.Current.Resources["ThinSlider"], ToolTip = Strings.Volume, VerticalAlignment = VerticalAlignment.Center };
+    readonly Button mute;
+    bool showingVolume; // evita que pintar el valor actual lo vuelva a enviar a Windows
     readonly Button playPause;
     readonly StackPanel controls;
 
@@ -73,7 +77,23 @@ sealed class MusicModule : INotchModule
         var top = new DockPanel { Children = { artFrame, info } };
         DockPanel.SetDock(artFrame, Dock.Left);
 
-        Expanded = new StackPanel { Children = { Ui.Header(Strings.Music.ToUpperInvariant()), new Border { Height = 8 }, top, progress, controls } };
+        // Zona de clic más alta que la barra (4 px) para poder acertarle.
+        var seekArea = new Border
+        {
+            Background = Brushes.Transparent, Padding = new Thickness(0, 5, 0, 5), Margin = new Thickness(0, 5, 0, 1),
+            Child = progress, Cursor = System.Windows.Input.Cursors.Hand, ToolTip = Strings.Seek,
+        };
+        seekArea.MouseLeftButtonDown += (_, e) => Seek(e.GetPosition(progress).X / Math.Max(1, progress.ActualWidth));
+
+        mute = Ui.IconButton("", Strings.Mute, () => { Volume.SetMuted(!Volume.Muted); ShowVolume(); });
+        mute.Width = mute.Height = 26;
+        mute.FontSize = 12;
+        volume.ValueChanged += (_, e) => { if (!showingVolume) { Volume.SetLevel(e.NewValue); ShowVolume(); } };
+        var volumeRow = new DockPanel { Margin = new Thickness(0, 2, 0, 0), Children = { mute, volume } };
+        DockPanel.SetDock(mute, Dock.Left);
+        volume.Margin = new Thickness(6, 0, 0, 0);
+
+        Expanded = new StackPanel { Children = { Ui.Header(Strings.Music.ToUpperInvariant()), new Border { Height = 8 }, top, seekArea, controls, volumeRow } };
         progressTimer.Tick += (_, _) => UpdateProgress();
         SetEmpty();
     }
@@ -110,6 +130,7 @@ sealed class MusicModule : INotchModule
     public void OnExpandedChanged(bool e)
     {
         expanded = e;
+        if (e) ShowVolume(); // pudo cambiar con las teclas de volumen mientras estaba cerrada
         UpdateTimer();
     }
 
@@ -152,6 +173,7 @@ sealed class MusicModule : INotchModule
             var img = p.Thumbnail is null ? null : await LoadImage(p.Thumbnail);
             if (id != refreshId) return;
             art.Source = compactArt.Source = img;
+            Tint(img is null ? null : ArtColor.Pick(Pixels(img)));
             compactArt.Visibility = img is null ? Visibility.Collapsed : Visibility.Visible;
             SetHasCompact(!string.IsNullOrWhiteSpace(p.Title));
             var track = $"{p.Title}|{p.Artist}";
@@ -193,6 +215,7 @@ sealed class MusicModule : INotchModule
 
     void SetEmpty()
     {
+        Tint(null);
         title.Text = Strings.NothingPlaying;
         artist.Text = "";
         art.Source = compactArt.Source = null;
@@ -209,6 +232,51 @@ sealed class MusicModule : INotchModule
         if (HasCompactContent == v) return;
         HasCompactContent = v;
         CompactChanged?.Invoke();
+    }
+
+    void ShowVolume()
+    {
+        var level = Volume.Level;
+        VolumeEnabled(level is not null);
+        showingVolume = true;
+        volume.Value = level ?? 0;
+        showingVolume = false;
+        mute.Content = Volume.Muted ? "" : "";
+    }
+
+    void VolumeEnabled(bool on) => volume.IsEnabled = mute.IsEnabled = on;
+
+    async void Seek(double fraction)
+    {
+        try
+        {
+            var s = session;
+            var t = s?.GetTimelineProperties();
+            if (s is null || t is null || t.EndTime <= t.StartTime) return;
+            progress.Value = Math.Clamp(fraction, 0, 1);
+            var target = t.StartTime + (t.EndTime - t.StartTime) * progress.Value;
+            await s.TryChangePlaybackPositionAsync(target.Ticks); // apps que no permiten saltar lo ignoran
+        }
+        catch (Exception) { } // la sesión se cerró
+    }
+
+    // La barra y el volumen toman el color de la carátula; sin carátula de color, el acento del tema.
+    void Tint((byte R, byte G, byte B)? c)
+    {
+        foreach (var e in new FrameworkElement[] { progress, volume })
+        {
+            if (c is { } x) e.Resources["Accent"] = new SolidColorBrush(Color.FromRgb(x.R, x.G, x.B));
+            else e.Resources.Remove("Accent");
+        }
+    }
+
+    static byte[] Pixels(BitmapSource img)
+    {
+        var bgra = new FormatConvertedBitmap(img, PixelFormats.Bgra32, null, 0);
+        var stride = bgra.PixelWidth * 4;
+        var data = new byte[stride * bgra.PixelHeight];
+        bgra.CopyPixels(data, stride, 0);
+        return data;
     }
 
     async void Do(Func<MediaSession, Task<bool>> action)

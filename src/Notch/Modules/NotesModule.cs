@@ -220,7 +220,12 @@ sealed class NotesModule : INotchModule
             {
                 var box = new CheckBox { IsChecked = t.Done, Content = t.Label, FontSize = 11, Margin = new Thickness(0, 2, 0, 0) };
                 box.Themed(Control.ForegroundProperty, "Fg");
-                box.Click += (_, _) => { Safe(() => store.Update(n.Id, NoteTasks.Toggle(n.Text, t.Line))); RenderList(); };
+                box.Click += (_, e) =>
+                {
+                    e.Handled = true; // si no, el clic sube a la nota y abre el editor con el texto anterior
+                    Safe(() => store.Update(n.Id, NoteTasks.Toggle(n.Text, t.Line)));
+                    RenderList();
+                };
                 body.Children.Add(box);
             }
             body.Children.Add(Ui.Text(n.Modified.ToString("dd MMM HH:mm"), 10, dim: true));
