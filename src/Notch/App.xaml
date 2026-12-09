@@ -7,7 +7,7 @@
 
         <!-- Botón plano con ícono (Segoe MDL2 Assets) para la notch -->
         <Style x:Key="IconButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{DynamicResource Fg}" />
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
             <Setter Property="FontSize" Value="14" />
             <Setter Property="Width" Value="32" />
@@ -22,10 +22,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="#33FFFFFF" />
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource Soft}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="#55FFFFFF" />
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource Strong}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.35" />
@@ -38,22 +38,24 @@
 
         <!-- Pestaña de la vista con pestañas: Tag="selected" la pinta con el acento -->
         <Style x:Key="TabButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{DynamicResource Fg}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Focusable" Value="False" />
             <Setter Property="Margin" Value="0,0,6,0" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bg" Background="#1AFFFFFF" CornerRadius="12" Padding="10,4">
+                        <Border x:Name="bg" Background="{DynamicResource Faint}" CornerRadius="12" Padding="10,4">
                             <ContentPresenter VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="#33FFFFFF" />
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource Soft}" />
                             </Trigger>
                             <Trigger Property="Tag" Value="selected">
                                 <Setter TargetName="bg" Property="Background" Value="{DynamicResource Accent}" />
+                                <!-- Texto blanco sobre el acento: se lee también en el tema claro -->
+                                <Setter Property="Foreground" Value="White" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -68,7 +70,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ProgressBar">
                         <Grid>
-                            <Border x:Name="PART_Track" Background="#33FFFFFF" CornerRadius="2" />
+                            <Border x:Name="PART_Track" Background="{DynamicResource Soft}" CornerRadius="2" />
                             <Border x:Name="PART_Indicator" Background="{DynamicResource Accent}" CornerRadius="2" HorizontalAlignment="Left" />
                         </Grid>
                     </ControlTemplate>
@@ -77,9 +79,9 @@
         </Style>
 
         <Style x:Key="NoteBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#1AFFFFFF" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="CaretBrush" Value="White" />
+            <Setter Property="Background" Value="{DynamicResource Faint}" />
+            <Setter Property="Foreground" Value="{DynamicResource Fg}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource Fg}" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="6,4" />
             <Setter Property="AcceptsReturn" Value="True" />

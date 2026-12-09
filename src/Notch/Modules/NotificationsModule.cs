@@ -28,7 +28,7 @@ sealed class NotificationsModule : INotchModule
     NotificationTracker tracker = new();
     readonly TextBlock compactText = Ui.Text(size: 13, weight: FontWeights.SemiBold);
     readonly StackPanel list = new();
-    readonly TextBlock message = Ui.Text(size: 12, color: Ui.Dim);
+    readonly TextBlock message = Ui.Text(size: 12, dim: true);
     readonly Action<Func<AppSettings, AppSettings>> changeSettings;
     string[] muted = [];
     UserNotificationListener? listener;
@@ -140,11 +140,11 @@ sealed class NotificationsModule : INotchModule
                 ToolTip = $"Abrir {app}",
                 Children =
                 {
-                    Ui.Text($"{app} · {n.CreationTime.LocalDateTime:HH:mm}", 11, color: Ui.Dim),
+                    Ui.Text($"{app} · {n.CreationTime.LocalDateTime:HH:mm}", 11, dim: true),
                     Ui.Text(title, 12, FontWeights.SemiBold),
                 },
             };
-            if (body.Length > 0) text.Children.Add(Ui.Text(body, 12, color: Ui.Dim));
+            if (body.Length > 0) text.Children.Add(Ui.Text(body, 12, dim: true));
             text.MouseLeftButtonUp += (_, _) => Open(n);
             list.Children.Add(new DockPanel { Margin = new Thickness(0, 8, 0, 0), Children = { close, mute, text } });
         }

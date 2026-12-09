@@ -22,7 +22,7 @@ No hace falta instalar .NET. Como el ejecutable no está firmado, Windows puede 
 - **Notificaciones** (actívalo en Ajustes → Módulos): los avisos de Windows aparecen unos segundos en la notch cerrada, y al abrirla ves los últimos y puedes descartarlos, abrir su app con un clic o silenciar esa app (se reactiva en Ajustes → Comportamiento). Si Windows no da permiso: *Configuración → Privacidad y seguridad → Notificaciones*. Ojo al compartir pantalla: el texto del aviso se ve.
 
 ## Temas
-Hay 6 estilos listos (Oscuro, Translúcido, Neón, Medianoche, Bosque y Atardecer) en Ajustes → **Temas** y en los ajustes rápidos. Cambian colores y esquinas; conservan tus tamaños y fuente.
+Hay 7 estilos listos (Oscuro, Translúcido, Neón, Medianoche, Bosque, Atardecer y Claro) en Ajustes → **Temas** y en los ajustes rápidos. Cambian colores, color de texto y esquinas; conservan tus tamaños y fuente. El color de texto también se elige a mano en Ajustes → Apariencia. Los temas exportados con versiones anteriores siguen funcionando (con texto blanco).
 
 Ajustes → **Temas** → *Exportar tema…* crea un `.json` con tamaño, colores, fuente y animación. Compártelo; otros lo cargan con *Importar tema…*.
 

@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -27,7 +27,7 @@ sealed class SystemModule : INotchModule
         var rows = new StackPanel { Children = { Ui.Header(Strings.SystemStatus.ToUpperInvariant()) } };
         FrameworkElement Row(string label, out (TextBlock, ProgressBar) parts)
         {
-            var value = Ui.Text(size: 12, color: Ui.Dim);
+            var value = Ui.Text(size: 12, dim: true);
             var bar = new ProgressBar { Style = (Style)Application.Current.Resources["ThinProgress"], Maximum = 1, Margin = new Thickness(0, 4, 0, 0) };
             DockPanel.SetDock(value, Dock.Right);
             var row = new StackPanel

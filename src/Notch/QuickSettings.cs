@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using Notch.Core;
 
@@ -17,7 +17,7 @@ sealed class QuickSettings : StackPanel
         Children.Add(Label("Tema"));
         var themes = new WrapPanel();
         foreach (var p in ThemePreset.All)
-            themes.Children.Add(Ui.PresetCard(p, p.Matches(s.Theme), Ui.Dim, () => change(x => x with { Theme = p.Apply(x.Theme) })));
+            themes.Children.Add(Ui.PresetCard(p, p.Matches(s.Theme), null, () => change(x => x with { Theme = p.Apply(x.Theme) })));
         Children.Add(themes);
 
         Children.Add(Label("Módulos"));
@@ -42,7 +42,7 @@ sealed class QuickSettings : StackPanel
 
     static TextBlock Label(string text)
     {
-        var t = Ui.Text(text, 11, color: Ui.Dim);
+        var t = Ui.Text(text, 11, dim: true);
         t.Margin = new Thickness(0, 4, 0, 4);
         return t;
     }

@@ -46,7 +46,8 @@ public sealed class NotchWindow : Window
         ShowInTaskbar = false;
         ShowActivated = false;
         ResizeMode = ResizeMode.NoResize;
-        Foreground = Brushes.White;
+        Ui.SetForeground(Resources, Colors.White);
+        this.Themed(ForegroundProperty, "Fg");
 
         var settingsButton = Ui.IconButton("", Strings.QuickSettings, () => ShowQuick(!quickOpen));
         settingsButton.HorizontalAlignment = HorizontalAlignment.Right;
@@ -88,6 +89,11 @@ public sealed class NotchWindow : Window
         Loaded += (_, _) => { ApplySettings(s); watchTimer.Start(); clock.Text = DateTime.Now.ToString("HH:mm"); };
         Closed += (_, _) =>
         {
+            // Al salir, un tick pendiente haría Show() sobre la ventana cerrada (quedaba en error.log).
+            closed = true;
+            watchTimer.Stop();
+            collapseTimer.Stop();
+            pulseEnd.Stop();
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
             if (source is not null) Win32.UnregisterHotKey(source.Handle, HotkeyId);
             foreach (var m in active) m.Stop();
@@ -109,6 +115,7 @@ public sealed class NotchWindow : Window
         var bg = new SolidColorBrush(ParseColor(t.Background, Colors.Black)) { Opacity = t.Opacity };
         shell.Background = bg;
         shell.CornerRadius = new CornerRadius(0, 0, t.CornerRadius, t.CornerRadius);
+        Ui.SetForeground(Resources, ParseColor(t.Foreground, Colors.White));
         Resources["Accent"] = new SolidColorBrush(ParseColor(t.Accent, Color.FromRgb(0x4F, 0x8C, 0xFF)));
 
         // Módulos: se arrancan/paran según la lista y el orden de los ajustes.
@@ -182,7 +189,7 @@ public sealed class NotchWindow : Window
             if (i > 0)
             {
                 expandedHost.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1) });
-                var sep = new Border { Background = new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)), Margin = new Thickness(0, 6, 0, 6) };
+                var sep = new Border { Margin = new Thickness(0, 6, 0, 6) }.Themed(Border.BackgroundProperty, "Soft");
                 Grid.SetColumn(sep, expandedHost.ColumnDefinitions.Count - 1);
                 expandedHost.Children.Add(sep);
             }
@@ -293,8 +300,11 @@ public sealed class NotchWindow : Window
 
     public bool HotkeyRegistered { get; private set; }
 
+    bool closed;
+
     void UpdateVisibility()
     {
+        if (closed) return;
         var hide = paused || (s.HideInFullscreen && source is not null && Win32.IsFullscreenAppRunning(source.Handle));
         if (hide && IsVisible) { Collapse(); collapseTimer.Stop(); Hide(); } // nunca reaparecer abierta
         else if (!hide && !IsVisible) Show();

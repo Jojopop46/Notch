@@ -30,7 +30,7 @@ sealed class MusicModule : INotchModule
     readonly TextBlock compactText = Ui.Text(size: 13);
     readonly Image art = new() { Width = 72, Height = 72, Stretch = Stretch.UniformToFill };
     readonly TextBlock title = Ui.Text(Strings.NothingPlaying, 15, FontWeights.SemiBold);
-    readonly TextBlock artist = Ui.Text("", 12, color: Ui.Dim);
+    readonly TextBlock artist = Ui.Text("", 12, dim: true);
     readonly ProgressBar progress = new() { Style = (Style)Application.Current.Resources["ThinProgress"], Maximum = 1, Margin = new Thickness(0, 10, 0, 6) };
     readonly Button playPause;
     readonly StackPanel controls;
@@ -68,7 +68,7 @@ sealed class MusicModule : INotchModule
             },
         };
 
-        var artFrame = new Border { CornerRadius = new CornerRadius(8), ClipToBounds = true, Background = new SolidColorBrush(Color.FromArgb(30, 255, 255, 255)), Child = art, Width = 72, Height = 72 };
+        var artFrame = new Border { CornerRadius = new CornerRadius(8), ClipToBounds = true, Child = art, Width = 72, Height = 72 }.Themed(Border.BackgroundProperty, "Faint");
         var info = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = { title, artist } };
         var top = new DockPanel { Children = { artFrame, info } };
         DockPanel.SetDock(artFrame, Dock.Left);

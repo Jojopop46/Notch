@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
@@ -144,6 +144,7 @@ public sealed class SettingsWindow : Window
                 Row("Color de fondo", ColorBox(t.Background, v => UpdateTheme(x => x with { Background = v }))),
                 Row("Opacidad", Slider(0.3, 1, t.Opacity, 0.05, "0.00", v => UpdateTheme(x => x with { Opacity = v }))),
                 Row("Color de acento", ColorBox(t.Accent, v => UpdateTheme(x => x with { Accent = v }))),
+                Row("Color de texto", ColorBox(t.Foreground, v => UpdateTheme(x => x with { Foreground = v }))),
                 Row("Fuente", fonts),
                 Row("Animación (ms)", Slider(0, 800, t.AnimationMs, 20, "0", v => UpdateTheme(x => x with { AnimationMs = (int)v }))),
             },

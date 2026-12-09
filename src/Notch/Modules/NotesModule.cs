@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -124,7 +124,7 @@ sealed class NotesModule : INotchModule
         {
             write();
             title.Text = Strings.Notes.ToUpperInvariant();
-            title.Foreground = Ui.Dim;
+            title.Themed(TextBlock.ForegroundProperty, "Dim");
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -140,7 +140,7 @@ sealed class NotesModule : INotchModule
         list.Children.Clear();
         if (store.All.Count == 0)
         {
-            var empty = Ui.Text(Strings.NotesEmpty, 12, color: Ui.Dim);
+            var empty = Ui.Text(Strings.NotesEmpty, 12, dim: true);
             empty.TextWrapping = TextWrapping.Wrap;
             list.Children.Add(empty);
             return;
@@ -151,9 +151,7 @@ sealed class NotesModule : INotchModule
             var item = new Button
             {
                 Style = null,
-                Background = new SolidColorBrush(Color.FromArgb(26, 255, 255, 255)),
                 BorderThickness = new Thickness(0),
-                Foreground = Brushes.White,
                 HorizontalContentAlignment = HorizontalAlignment.Left,
                 Padding = new Thickness(8, 5, 8, 5),
                 Margin = new Thickness(0, 0, 0, 4),
@@ -163,11 +161,12 @@ sealed class NotesModule : INotchModule
                     Children =
                     {
                         Ui.Text(firstLine.Length == 0 ? "…" : firstLine, 12),
-                        Ui.Text(n.Modified.ToString("dd MMM HH:mm"), 10, color: Ui.Dim),
+                        Ui.Text(n.Modified.ToString("dd MMM HH:mm"), 10, dim: true),
                     },
                 },
                 Template = FlatTemplate,
             };
+            item.Themed(Control.BackgroundProperty, "Faint").Themed(Control.ForegroundProperty, "Fg");
             item.Click += (_, _) => Open(n);
             list.Children.Add(item);
         }

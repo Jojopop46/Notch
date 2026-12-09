@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace Notch.Core;
 
@@ -6,7 +6,8 @@ public record Theme(
     double Width, double Height,
     double ExpandedWidth, double ExpandedHeight,
     double CornerRadius, string Background, double Opacity,
-    string Accent, string FontFamily, int AnimationMs)
+    string Accent, string FontFamily, int AnimationMs,
+    string Foreground = "#FFFFFF") // opcional: los temas de antes no lo tienen
 {
     public static Theme Default { get; } =
         new(360, 36, 680, 250, 18, "#000000", 1.0, "#4F8CFF", "Segoe UI Variable", 220);
@@ -24,7 +25,8 @@ public record Theme(
             double.IsFinite(Opacity) && Opacity > 0 ? Math.Min(Opacity, 1) : d.Opacity,
             string.IsNullOrWhiteSpace(Accent) ? d.Accent : Accent,
             string.IsNullOrWhiteSpace(FontFamily) ? d.FontFamily : FontFamily,
-            Math.Clamp(AnimationMs, 0, 2000));
+            Math.Clamp(AnimationMs, 0, 2000),
+            string.IsNullOrWhiteSpace(Foreground) ? d.Foreground : Foreground);
     }
 }
 

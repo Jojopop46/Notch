@@ -1,4 +1,4 @@
-using System.Net.Http;
+﻿using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -28,9 +28,9 @@ sealed class WeatherModule : INotchModule
     readonly TextBlock header = Ui.Header(Strings.Weather.ToUpperInvariant());
     readonly TextBlock bigIcon = Ui.Text(size: 34);
     readonly TextBlock bigTemp = Ui.Text(size: 30, weight: FontWeights.Light);
-    readonly TextBlock desc = Ui.Text(size: 12, color: Ui.Dim);
+    readonly TextBlock desc = Ui.Text(size: 12, dim: true);
     readonly StackPanel days = new() { Margin = new Thickness(0, 10, 0, 0) };
-    readonly TextBlock message = Ui.Text(size: 12, color: Ui.Dim);
+    readonly TextBlock message = Ui.Text(size: 12, dim: true);
     AppSettings s = AppSettings.Default;
 
     public WeatherModule(HttpClient http)
@@ -112,7 +112,7 @@ sealed class WeatherModule : INotchModule
             {
                 Orientation = Orientation.Horizontal,
                 Margin = new Thickness(0, 2, 0, 2),
-                Children = { name, icon, Ui.Text($"{d.Max:0}° / {d.Min:0}°", 12, color: Ui.Dim) },
+                Children = { name, icon, Ui.Text($"{d.Max:0}° / {d.Min:0}°", 12, dim: true) },
             });
         }
     }

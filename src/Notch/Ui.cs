@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -7,21 +7,30 @@ namespace Notch;
 /// <summary>Atajos para construir la interfaz de los módulos en código.</summary>
 static class Ui
 {
-    public static readonly Brush Dim = new SolidColorBrush(Color.FromArgb(170, 255, 255, 255));
-
-    public static TextBlock Text(string text = "", double size = 13, FontWeight? weight = null, Brush? color = null) => new()
+    /// <summary>Crea los pinceles del color de texto del tema en los recursos de la notch. Los elementos los
+    /// toman por nombre (SetResourceReference/DynamicResource): WPF congela los pinceles compartidos y no se podrían recolorear.</summary>
+    public static void SetForeground(ResourceDictionary r, Color c)
     {
-        Text = text,
-        FontSize = size,
-        FontWeight = weight ?? FontWeights.Normal,
-        Foreground = color ?? Brushes.White,
-        TextTrimming = TextTrimming.CharacterEllipsis,
-    };
+        static SolidColorBrush B(Color c, byte a) => new(Color.FromArgb(a, c.R, c.G, c.B));
+        (r["Fg"], r["Dim"], r["Faint"], r["Soft"], r["Strong"]) = (B(c, 255), B(c, 170), B(c, 26), B(c, 51), B(c, 85));
+    }
 
-    public static TextBlock Header(string text) => Text(text, 11, FontWeights.SemiBold, Dim);
+    /// <summary>Pinta la propiedad con un pincel del tema ("Fg", "Dim", "Faint", "Soft"); se actualiza solo al cambiar de tema.</summary>
+    public static T Themed<T>(this T e, DependencyProperty p, string key) where T : FrameworkElement { e.SetResourceReference(p, key); return e; }
+
+    /// <summary>Sin color, el texto hereda el del tema; dim: true usa la versión atenuada.</summary>
+    public static TextBlock Text(string text = "", double size = 13, FontWeight? weight = null, Brush? color = null, bool dim = false)
+    {
+        var t = new TextBlock { Text = text, FontSize = size, FontWeight = weight ?? FontWeights.Normal, TextTrimming = TextTrimming.CharacterEllipsis };
+        if (color is not null) t.Foreground = color;
+        else if (dim) t.Themed(TextBlock.ForegroundProperty, "Dim");
+        return t;
+    }
+
+    public static TextBlock Header(string text) => Text(text, 11, FontWeights.SemiBold, dim: true);
 
     /// <summary>Muestra de un tema predefinido: mini notch con su fondo y su acento. Se usa en Ajustes y en los ajustes rápidos.</summary>
-    public static FrameworkElement PresetCard(Notch.Core.ThemePreset p, bool selected, Brush labelColor, Action onClick)
+    public static FrameworkElement PresetCard(Notch.Core.ThemePreset p, bool selected, Brush? labelColor, Action onClick)
     {
         static Color C(string hex) => (Color)ColorConverter.ConvertFromString(hex);
         var preview = new Border
@@ -39,8 +48,12 @@ static class Ui
             Cursor = System.Windows.Input.Cursors.Hand,
             Background = Brushes.Transparent, // para que todo el recuadro reciba el clic
             ToolTip = p.Name,
-            Children = { preview, new TextBlock { Text = p.Name, FontSize = 11, Foreground = labelColor, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 3, 0, 0), FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal } },
         };
+        var label = Text(p.Name, 11, selected ? FontWeights.SemiBold : null, labelColor, dim: labelColor is null);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        label.Margin = new Thickness(0, 3, 0, 0);
+        card.Children.Add(preview);
+        card.Children.Add(label);
         System.Windows.Automation.AutomationProperties.SetName(card, p.Name);
         card.MouseLeftButtonUp += (_, _) => onClick();
         return card;

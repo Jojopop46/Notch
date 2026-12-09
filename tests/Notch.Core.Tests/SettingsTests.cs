@@ -81,6 +81,26 @@ public class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void ThemeImport_OldFileWithoutForeground_UsesWhite()
+    {
+        // Tema exportado con la 1.0/1.1, antes de existir el color de texto.
+        File.WriteAllText(P("t.json"), "{\"Width\":360,\"Height\":36,\"ExpandedWidth\":680,\"ExpandedHeight\":250,\"CornerRadius\":18,\"Background\":\"#000000\",\"Opacity\":1,\"Accent\":\"#4F8CFF\",\"FontFamily\":\"Segoe UI Variable\",\"AnimationMs\":220}");
+        Assert.Equal("#FFFFFF", ThemeFile.Import(P("t.json")).Foreground);
+    }
+
+    [Fact]
+    public void Sanitize_EmptyForeground_UsesWhite() =>
+        Assert.Equal("#FFFFFF", (Theme.Default with { Foreground = " " }).Sanitize().Foreground);
+
+    [Fact]
+    public void LightPreset_HasDarkText()
+    {
+        var light = ThemePreset.All.Single(p => p.Name == "Claro").Apply(Theme.Default);
+        Assert.NotEqual("#FFFFFF", light.Foreground);
+        Assert.Equal("#FFFFFF", ThemePreset.All[0].Apply(light).Foreground); // volver a uno oscuro restaura el texto blanco
+    }
+
+    [Fact]
     public void ScreenPicker_OutOfRange_ReturnsPrimary()
     {
         Assert.Equal(0, ScreenPicker.Pick(3, 1, primary: 0));
