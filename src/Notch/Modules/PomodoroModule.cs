@@ -25,7 +25,9 @@ sealed class PomodoroModule : INotchModule
     readonly TextBlock header = Ui.Header("");
     readonly TextBlock big = Ui.Text(size: 40, weight: FontWeights.Light);
     readonly ProgressBar progress = new() { Style = (Style)Application.Current.Resources["ThinProgress"], Maximum = 1, Margin = new Thickness(0, 6, 0, 8) };
+    readonly TextBlock sessions = Ui.Text(size: 12, dim: true);
     readonly Button playPause;
+    PomodoroLog log = JsonStore.Load(Paths.PomodoroLog, PomodoroLog.Empty);
 
     public PomodoroModule()
     {
@@ -47,15 +49,24 @@ sealed class PomodoroModule : INotchModule
                     Orientation = Orientation.Horizontal,
                     Children = { playPause, Ui.IconButton("", Strings.Reset, () => { timer.Reset(); Changed(); }) },
                 },
+                sessions,
             },
         };
         tick.Tick += (_, _) =>
         {
             var phaseEnded = timer.Update(DateTime.Now);
             Changed();
-            if (phaseEnded) { SystemSounds.Exclamation.Play(); Attention?.Invoke(); }
+            if (phaseEnded) { CountSession(); SystemSounds.Exclamation.Play(); Attention?.Invoke(); }
         };
         Render();
+    }
+
+    void CountSession()
+    {
+        if (!timer.IsBreak) return; // acaba de terminar un descanso, no una sesión de trabajo
+        log = log.Add(DateOnly.FromDateTime(DateTime.Now));
+        try { JsonStore.Save(Paths.PomodoroLog, log); }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { } // el conteo es solo informativo
     }
 
     void Toggle()
@@ -82,11 +93,12 @@ sealed class PomodoroModule : INotchModule
         compactText.Text = $"{phase} · {text}";
         header.Text = $"{Strings.Pomodoro.ToUpperInvariant()} · {phase}";
         progress.Value = 1 - left / timer.Length;
+        sessions.Text = string.Format(Strings.SessionsToday, log.CountOn(DateOnly.FromDateTime(DateTime.Now)));
         playPause.Content = timer.Running ? "" : "";
     }
 
     public void Start() { }
     public void Stop() { timer.Pause(DateTime.Now); Changed(); }
 
-    public void OnSettingsChanged(AppSettings s) { timer.SetLengths(s.PomodoroWork, s.PomodoroBreak); Render(); }
+    public void OnSettingsChanged(AppSettings s) { timer.SetLengths(s.PomodoroWork, s.PomodoroBreak); timer.AutoContinue = s.PomodoroAuto; Render(); }
 }

@@ -1,15 +1,15 @@
-namespace Notch.Core;
+﻿namespace Notch.Core;
 
 public record AppSettings(
     Theme Theme, int MonitorIndex, double OffsetX, string[] Modules,
     bool OpenOnHover, string Hotkey, string City, double Latitude, double Longitude,
     bool Fahrenheit, bool HideInFullscreen, bool StartWithWindows, string Layout = "auto",
     int PomodoroWork = 25, int PomodoroBreak = 5,
-    bool PulseOnEvents = true, string[] MutedApps = null!)
+    bool PulseOnEvents = true, string[] MutedApps = null!, bool PomodoroAuto = false)
 {
     public static AppSettings Default { get; } = new(
         Theme.Default, 0, 0, ["music", "weather", "notes"],
-        true, "Ctrl+Alt+N", "", 0, 0, false, true, false, "auto", 25, 5, true, []);
+        true, "Ctrl+Alt+N", "", 0, 0, false, true, false, "auto", 25, 5, true, [], false);
 
     static int Minutes(int v, int fallback) => v <= 0 ? fallback : Math.Min(v, 180);
 
@@ -34,7 +34,8 @@ public record AppSettings(
         && Fahrenheit == o.Fahrenheit && HideInFullscreen == o.HideInFullscreen
         && StartWithWindows == o.StartWithWindows && Layout == o.Layout
         && PomodoroWork == o.PomodoroWork && PomodoroBreak == o.PomodoroBreak
-        && PulseOnEvents == o.PulseOnEvents && (MutedApps ?? []).SequenceEqual(o.MutedApps ?? []);
+        && PulseOnEvents == o.PulseOnEvents && (MutedApps ?? []).SequenceEqual(o.MutedApps ?? [])
+        && PomodoroAuto == o.PomodoroAuto;
 
     public override int GetHashCode() => HashCode.Combine(Theme, City, Hotkey, Modules.Length);
 }
@@ -64,5 +65,6 @@ public static class Paths
     public static string Settings => Path.Combine(Root, "settings.json");
     public static string Notes => Path.Combine(Root, "notes.json");
     public static string WeatherCache => Path.Combine(Root, "weather-cache.json");
+    public static string PomodoroLog => Path.Combine(Root, "pomodoro.json");
     public static string Themes => Directory.CreateDirectory(Path.Combine(Root, "themes")).FullName;
 }

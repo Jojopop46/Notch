@@ -114,4 +114,6 @@ Detalles en {1}</value></data>
   <data name="ThemeApplied" xml:space="preserve"><value>Tema aplicado: {0}</value></data>
   <data name="InvalidTheme" xml:space="preserve"><value>Tema no válido</value></data>
   <data name="ThemeNotChanged" xml:space="preserve"><value>{0}: no se cambió nada.</value></data>
+  <data name="PomodoroAuto" xml:space="preserve"><value>Encadenar trabajo y descanso sin pausa</value></data>
+  <data name="SessionsToday" xml:space="preserve"><value>Sesiones hoy: {0}</value></data>
 </root>

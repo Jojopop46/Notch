@@ -209,6 +209,7 @@ public sealed class SettingsWindow : Window
         panel.Children.Add(new Border { Height = 12 });
         panel.Children.Add(Row(Strings.Layout, layout));
         panel.Children.Add(Row(Strings.PomodoroWorkMin, Slider(5, 90, s.PomodoroWork, 5, "0", v => Update(x => x with { PomodoroWork = (int)v }))));
+        panel.Children.Add(Check(Strings.PomodoroAuto, s.PomodoroAuto, v => Update(x => x with { PomodoroAuto = v })));
         panel.Children.Add(Row(Strings.PomodoroBreakMin, Slider(1, 30, s.PomodoroBreak, 1, "0", v => Update(x => x with { PomodoroBreak = (int)v }))));
         return panel;
     }

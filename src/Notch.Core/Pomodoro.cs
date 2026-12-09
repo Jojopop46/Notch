@@ -1,4 +1,4 @@
-namespace Notch.Core;
+﻿namespace Notch.Core;
 
 /// <summary>Temporizador de trabajo/descanso. Cuenta contra la hora final, así no se desfasa si el equipo va lento.</summary>
 public sealed class Pomodoro(int workMinutes, int breakMinutes)
@@ -8,6 +8,8 @@ public sealed class Pomodoro(int workMinutes, int breakMinutes)
     TimeSpan left = TimeSpan.FromMinutes(workMinutes);
 
     public bool IsBreak { get; private set; }
+    /// <summary>Al terminar un tramo arranca el siguiente sin esperar al usuario.</summary>
+    public bool AutoContinue { get; set; }
     public bool Running => endsAt is not null;
     public TimeSpan Length => TimeSpan.FromMinutes(IsBreak ? rest : work);
 
@@ -26,13 +28,21 @@ public sealed class Pomodoro(int workMinutes, int breakMinutes)
         if (untouched) left = Length;
     }
 
-    /// <summary>True si el tramo terminó: pasa al siguiente (trabajo↔descanso) y se detiene hasta que el usuario lo inicie.</summary>
+    /// <summary>True si el tramo terminó: pasa al siguiente (trabajo↔descanso); se detiene salvo con AutoContinue.</summary>
     public bool Update(DateTime now)
     {
         if (endsAt is not { } e || now < e) return false;
         IsBreak = !IsBreak;
-        endsAt = null;
         left = Length;
+        endsAt = AutoContinue ? e + Length : null; // cuenta desde el final real, no desde el tick
         return true;
     }
+}
+
+/// <summary>Tramos de trabajo terminados en un día; se guarda en pomodoro.json.</summary>
+public sealed record PomodoroLog(DateOnly Day, int Count)
+{
+    public static PomodoroLog Empty { get; } = new(default, 0);
+    public int CountOn(DateOnly day) => day == Day ? Count : 0;
+    public PomodoroLog Add(DateOnly day) => new(day, CountOn(day) + 1);
 }

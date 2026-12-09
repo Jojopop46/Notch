@@ -1,4 +1,4 @@
-using Notch.Core;
+﻿using Notch.Core;
 
 namespace Notch.Core.Tests;
 
@@ -70,5 +70,26 @@ public class PomodoroTests
         var n = s.Normalize();
         Assert.Equal(25, n.PomodoroWork);
         Assert.Equal(180, n.PomodoroBreak);
+    }
+
+    [Fact]
+    public void AutoContinue_StartsNextPhaseFromPreviousEnd()
+    {
+        var p = new Pomodoro(25, 5) { AutoContinue = true };
+        p.Start(T0);
+        Assert.True(p.Update(T0.AddMinutes(25).AddSeconds(3))); // el tick llega 3 s tarde
+        Assert.True(p.IsBreak);
+        Assert.True(p.Running);
+        Assert.Equal(TimeSpan.FromMinutes(4), p.Remaining(T0.AddMinutes(26)));
+    }
+
+    [Fact]
+    public void Log_CountsWithinDayAndResetsNextDay()
+    {
+        var day = new DateOnly(2026, 1, 1);
+        var log = PomodoroLog.Empty.Add(day).Add(day);
+        Assert.Equal(2, log.CountOn(day));
+        Assert.Equal(0, log.CountOn(day.AddDays(1)));
+        Assert.Equal(1, log.Add(day.AddDays(1)).CountOn(day.AddDays(1)));
     }
 }
