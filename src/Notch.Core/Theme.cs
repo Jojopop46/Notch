@@ -7,8 +7,12 @@ public record Theme(
     double ExpandedWidth, double ExpandedHeight,
     double CornerRadius, string Background, double Opacity,
     string Accent, string FontFamily, int AnimationMs,
-    string Foreground = "#FFFFFF") // opcional: los temas de antes no lo tienen
+    string Foreground = "#FFFFFF", // opcional: los temas de antes no lo tienen
+    string Shape = "notch", bool Glow = false)
 {
+    /// <summary>notch: pegada al borde; island: píldora flotante; bar: barra de lado a lado.</summary>
+    public static readonly string[] Shapes = ["notch", "island", "bar"];
+
     public static Theme Default { get; } =
         new(360, 36, 680, 250, 18, "#000000", 1.0, "#4F8CFF", "Segoe UI Variable", 220);
 
@@ -26,7 +30,8 @@ public record Theme(
             string.IsNullOrWhiteSpace(Accent) ? d.Accent : Accent,
             string.IsNullOrWhiteSpace(FontFamily) ? d.FontFamily : FontFamily,
             Math.Clamp(AnimationMs, 0, 2000),
-            string.IsNullOrWhiteSpace(Foreground) ? d.Foreground : Foreground);
+            string.IsNullOrWhiteSpace(Foreground) ? d.Foreground : Foreground,
+            Shapes.Contains(Shape) ? Shape : d.Shape, Glow);
     }
 }
 

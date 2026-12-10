@@ -2,20 +2,28 @@
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Input;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using Notch.Core;
 using Screen = System.Windows.Forms.Screen;
 
 namespace Notch;
 
-/// <summary>La notch: píldora compacta arriba al centro que se expande con hover o atajo.</summary>
+/// <summary>La notch: píldora compacta en un borde de la pantalla que se expande con hover o atajo; se puede arrastrar a otro sitio.</summary>
 public sealed class NotchWindow : Window
 {
     const int HotkeyId = 0x4E43;
 
     readonly IReadOnlyDictionary<string, INotchModule> all;
+    const double GlowSpace = 18, IslandGap = 8;
     readonly Border shell = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, ClipToBounds = true };
+    // Lleva la sombra: en el propio shell la recortaría ClipToBounds.
+    readonly Grid frame = new();
+    double barWidth; // forma "barra": ancho del monitor en DIPs
+    ((int X, int Y) Cursor, (int X, int Y) Window)? grab; // al pulsar: para arrastrarla
+    bool dragging;
     readonly Grid compactHost = new();
     // Margen derecho extra: ahí va el botón de Ajustes.
     readonly Grid expandedHost = new() { Margin = new Thickness(16, 10, 44, 14) };
@@ -58,7 +66,8 @@ public sealed class NotchWindow : Window
         expandedLayer.Children.Add(quickHost);
         expandedLayer.Children.Add(settingsButton);
         shell.Child = new Grid { Children = { compactHost, expandedLayer } };
-        Content = shell;
+        frame.Children.Add(shell);
+        Content = frame;
 
         shell.MouseEnter += (_, _) => { collapseTimer.Stop(); if (s.OpenOnHover) Expand(); };
         shell.MouseLeave += (_, _) => collapseTimer.Start();
@@ -66,8 +75,11 @@ public sealed class NotchWindow : Window
         // así que se recuerda el último paso para no cerrarla a mitad.
         shell.AllowDrop = true;
         shell.PreviewDragOver += (_, _) => { lastDrag = DateTime.Now; collapseTimer.Start(); if (!expanded) Expand(); };
-        // Clic también abre: es la vía que queda si el hover está apagado y el atajo ocupado.
-        shell.MouseLeftButtonDown += (_, _) => { if (!expanded) { Expand(); collapseTimer.Start(); } };
+        // Pulsar y mover la arrastra; soltarla la pega al borde y tercio más cercanos.
+        // Un clic sin mover también abre: es la vía que queda si el hover está apagado y el atajo ocupado.
+        shell.MouseLeftButtonDown += (_, _) => { if (source is null) return; grab = (Win32.CursorPos(), Win32.WindowPos(source.Handle)); shell.CaptureMouse(); };
+        shell.MouseMove += (_, e) => DragNotch(e);
+        shell.MouseLeftButtonUp += (_, _) => DropNotch();
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         Deactivated += (_, _) => collapseTimer.Start();
         collapseTimer.Tick += (_, _) =>
@@ -119,9 +131,21 @@ public sealed class NotchWindow : Window
         FontFamily = new FontFamily(t.FontFamily);
         var bg = new SolidColorBrush(ParseColor(t.Background, Colors.Black)) { Opacity = t.Opacity };
         shell.Background = bg;
-        shell.CornerRadius = new CornerRadius(0, 0, t.CornerRadius, t.CornerRadius);
         Ui.SetForeground(Resources, ParseColor(t.Foreground, Colors.White));
-        Resources["Accent"] = new SolidColorBrush(ParseColor(t.Accent, Color.FromRgb(0x4F, 0x8C, 0xFF)));
+        var accent = ParseColor(t.Accent, Color.FromRgb(0x4F, 0x8C, 0xFF));
+        Resources["Accent"] = new SolidColorBrush(accent);
+
+        // Forma y borde: la notch y la barra se pegan al borde (sin línea en ese lado); la isla flota.
+        var bottom = s.Edge == "bottom";
+        shell.VerticalAlignment = bottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+        shell.HorizontalAlignment = t.Shape == "bar" ? HorizontalAlignment.Center
+            : s.Align switch { "left" => HorizontalAlignment.Left, "right" => HorizontalAlignment.Right, _ => HorizontalAlignment.Center };
+        shell.BorderBrush = t.Glow ? new SolidColorBrush(accent) { Opacity = 0.7 } : null;
+        shell.BorderThickness = !t.Glow ? new Thickness(0) : t.Shape == "island" ? new Thickness(1) : bottom ? new Thickness(1, 1, 1, 0) : new Thickness(1, 0, 1, 1);
+        frame.Effect = t.Glow ? new DropShadowEffect { Color = accent, BlurRadius = 16, ShadowDepth = 0, Opacity = 0.8 } : null;
+        var side = t.Glow ? GlowSpace : 0;
+        var gap = t.Shape == "island" ? IslandGap : 0;
+        frame.Margin = bottom ? new Thickness(side, side, side, gap) : new Thickness(side, gap, side, side);
 
         // Módulos: se arrancan/paran según la lista y el orden de los ajustes.
         if (modulesChanged)
@@ -136,8 +160,6 @@ public sealed class NotchWindow : Window
         if (quickOpen) ShowQuick(true); // refleja lo recién elegido
         RefreshCompact();
 
-        Width = Math.Max(t.Width, t.ExpandedWidth);
-        Height = Math.Max(t.Height, t.ExpandedHeight);
         PlaceOnScreen();
         SetShellSize(expanded, animate: false);
         if (hotkeyChanged) RegisterHotkey();
@@ -262,7 +284,11 @@ public sealed class NotchWindow : Window
     void SetShellSize(bool big, bool animate)
     {
         var t = s.Theme;
-        var (w, h) = big ? (t.ExpandedWidth, t.ExpandedHeight) : (t.Width, t.Height);
+        var (w, h) = big ? (t.ExpandedWidth, t.ExpandedHeight) : (CompactWidth, t.Height);
+        var r = t.CornerRadius;
+        shell.CornerRadius = t.Shape == "island" ? new CornerRadius(r)
+            : t.Shape == "bar" && !big ? new CornerRadius(0)
+            : s.Edge == "bottom" ? new CornerRadius(r, r, 0, 0) : new CornerRadius(0, 0, r, r);
         var d = animate ? TimeSpan.FromMilliseconds(t.AnimationMs) : TimeSpan.Zero;
         AnimateShell(w, h, d);
         compactHost.BeginAnimation(OpacityProperty, new DoubleAnimation(big ? 0 : 1, d));
@@ -285,21 +311,57 @@ public sealed class NotchWindow : Window
     {
         if (expanded || !s.PulseOnEvents || Visibility != Visibility.Visible) return;
         var t = s.Theme;
-        AnimateShell(Math.Min(t.Width + 120, Width), t.Height + 10, TimeSpan.FromMilliseconds(Math.Max(t.AnimationMs, 150)));
+        AnimateShell(Math.Min(CompactWidth + 120, Width - frame.Margin.Left - frame.Margin.Right), t.Height + 10, TimeSpan.FromMilliseconds(Math.Max(t.AnimationMs, 150)));
         pulseEnd.Stop();
         pulseEnd.Start();
     }
+
+    double CompactWidth => s.Theme.Shape == "bar" ? barWidth : s.Theme.Width;
 
     void PlaceOnScreen()
     {
         var screens = Screen.AllScreens;
         var screen = screens[ScreenPicker.Pick(s.MonitorIndex, screens.Length, PrimaryIndex(screens))];
         var b = screen.Bounds; // píxeles reales: la app es "por monitor" (app.manifest)
-        if (source is null) return; // aún sin ventana: ApplySettings la coloca en Loaded
         // Tamaño y desplazamiento en la escala del monitor de destino, no la del monitor donde está ahora.
         var scale = Win32.ScaleAt(b.Left + b.Width / 2, b.Top + b.Height / 2);
-        var left = Placement.Left(b.Left, b.Width, Width * scale, s.OffsetX * scale);
-        Win32.MoveTo(source.Handle, (int)Math.Round(left), b.Top);
+        var t = s.Theme;
+        var (mx, my) = (frame.Margin.Left + frame.Margin.Right, frame.Margin.Top + frame.Margin.Bottom);
+        var oldBar = barWidth;
+        barWidth = b.Width / scale - mx;
+        Width = Math.Max(CompactWidth, t.ExpandedWidth) + mx;
+        Height = Math.Max(t.Height + 10, t.ExpandedHeight) + my; // +10: el pulso de aviso
+        if (t.Shape == "bar" && oldBar != barWidth) SetShellSize(expanded, animate: false); // otro monitor u otra resolución
+        if (source is null) return; // aún sin ventana: ApplySettings la coloca en Loaded
+        var left = t.Shape == "bar" ? b.Left : Placement.Left(b.Left, b.Width, Width * scale, s.OffsetX * scale, s.Align);
+        // Abajo se queda sobre la barra de tareas (área de trabajo); arriba, pegada al borde como siempre.
+        var top = s.Edge == "bottom" ? screen.WorkingArea.Bottom - (int)Math.Round(Height * scale) : b.Top;
+        Win32.MoveTo(source.Handle, (int)Math.Round(left), top);
+    }
+
+    void DragNotch(MouseEventArgs e)
+    {
+        if (grab is not { } g || e.LeftButton != MouseButtonState.Pressed || source is null) return;
+        var c = Win32.CursorPos();
+        if (!dragging && Math.Abs(c.X - g.Cursor.X) + Math.Abs(c.Y - g.Cursor.Y) < 12) return; // un clic con pulso tembloroso no es arrastre
+        if (!dragging) { dragging = true; Collapse(); shell.Cursor = Cursors.SizeAll; }
+        Win32.MoveTo(source.Handle, g.Window.X + c.X - g.Cursor.X, g.Window.Y + c.Y - g.Cursor.Y);
+    }
+
+    void DropNotch()
+    {
+        var wasDragging = dragging;
+        (grab, dragging, shell.Cursor) = (null, false, null);
+        shell.ReleaseMouseCapture();
+        if (!wasDragging) { if (!expanded) { Expand(); collapseTimer.Start(); } return; }
+        var (x, y) = Win32.CursorPos();
+        var screens = Screen.AllScreens;
+        var screen = Screen.FromPoint(new System.Drawing.Point(x, y));
+        var b = screen.Bounds;
+        var (edge, align) = Placement.Snap(x, y, b.Left, b.Top, b.Width, b.Height);
+        var index = Math.Max(0, Array.FindIndex(screens, sc => sc.DeviceName == screen.DeviceName));
+        SettingsChangeRequested?.Invoke(x => x with { Edge = edge, Align = align, MonitorIndex = index, OffsetX = 0 });
+        PlaceOnScreen(); // si cayó en el mismo sitio, los ajustes no cambian: volver a colocarla igual
     }
 
     // Al pasar a un monitor con otra escala WPF redimensiona la ventana: hay que volver a centrarla.

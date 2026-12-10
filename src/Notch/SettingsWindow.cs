@@ -151,6 +151,8 @@ public sealed class SettingsWindow : Window
                 Row(Strings.AccentColor, ColorBox(t.Accent, v => UpdateTheme(x => x with { Accent = v }))),
                 Row(Strings.TextColor, ColorBox(t.Foreground, v => UpdateTheme(x => x with { Foreground = v }))),
                 Row(Strings.Font, fonts),
+                Row(Strings.StyleShape, Choice(Theme.Shapes, [Strings.StyleShapeNotch, Strings.StyleShapeIsland, Strings.StyleShapeBar], t.Shape, v => UpdateTheme(x => x with { Shape = v }))),
+                Check(Strings.StyleGlow, t.Glow, v => UpdateTheme(x => x with { Glow = v })),
                 Row(Strings.AnimationMs, Slider(0, 800, t.AnimationMs, 20, "0", v => UpdateTheme(x => x with { AnimationMs = (int)v }))),
             },
         };
@@ -170,9 +172,20 @@ public sealed class SettingsWindow : Window
             Children =
             {
                 Row(Strings.Monitor, monitor),
+                Row(Strings.PosEdge, Choice(Placement.Edges, [Strings.PosEdgeTop, Strings.PosEdgeBottom], s.Edge, v => Update(x => x with { Edge = v }))),
+                Row(Strings.PosAlign, Choice(Placement.Aligns, [Strings.PosAlignLeft, Strings.PosAlignCenter, Strings.PosAlignRight], s.Align, v => Update(x => x with { Align = v }))),
                 Row(Strings.OffsetX, Slider(-800, 800, s.OffsetX, 10, "0", v => Update(x => x with { OffsetX = v }))),
+                new TextBlock { Foreground = Brushes.Gray, Margin = new Thickness(0, 12, 0, 0), TextWrapping = TextWrapping.Wrap, Text = Strings.PosDragHint },
             },
         };
+    }
+
+    /// <summary>Lista desplegable de opciones con id interno y nombre para mostrar.</summary>
+    static ComboBox Choice(string[] ids, string[] names, string current, Action<string> changed)
+    {
+        var box = new ComboBox { ItemsSource = names, SelectedIndex = Math.Max(0, Array.IndexOf(ids, current)) };
+        box.SelectionChanged += (_, _) => changed(ids[box.SelectedIndex]);
+        return box;
     }
 
     UIElement ModulesPage()

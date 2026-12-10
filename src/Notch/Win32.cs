@@ -72,6 +72,12 @@ static class Win32
         return GetDpiForMonitor(m, 0, out var dpi, out _) == 0 ? dpi / 96.0 : 1; // 0 = MDT_EFFECTIVE_DPI
     }
 
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
+
+    /// <summary>Posición del cursor y de la esquina de una ventana, en píxeles reales.</summary>
+    public static (int X, int Y) CursorPos() { GetCursorPos(out var p); return (p.X, p.Y); }
+    public static (int X, int Y) WindowPos(IntPtr hwnd) { GetWindowRect(hwnd, out var r); return (r.L, r.T); }
+
     /// <summary>Mueve la ventana (píxeles reales) sin cambiar tamaño, orden ni foco.</summary>
     public static void MoveTo(IntPtr hwnd, int x, int y) =>
         SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, 0x1 | 0x4 | 0x10); // NOSIZE | NOZORDER | NOACTIVATE

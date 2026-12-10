@@ -23,6 +23,8 @@ No hace falta instalar .NET. Como el ejecutable no está firmado, Windows puede 
 - **Portapapeles** (actívalo en Ajustes → Módulos): los últimos 8 textos copiados; un clic los vuelve a copiar. Solo vive en memoria (se borra al cerrar Notch) e ignora lo que los gestores de contraseñas marcan como privado.
 - **Lanzador** (actívalo en Ajustes → Módulos): arrastra apps, accesos directos o carpetas a la notch para tenerlos a un clic. Clic derecho en uno para quitarlo.
 - **Bandeja** (actívalo en Ajustes → Módulos): arrastra archivos a la notch para tenerlos a mano y después arrástralos a otra carpeta o app. Guarda solo la ruta (no copia el archivo) y se vacía al cerrar Notch.
+- **Posición:** arriba o abajo (sobre la barra de tareas), a la izquierda, al centro o a la derecha, en Ajustes → Posición. También puedes arrastrar la notch con el mouse: al soltarla se pega al borde y la zona más cercanos.
+- **Forma:** notch pegada al borde, isla flotante o barra de lado a lado, con borde luminoso y sombra opcionales del color de acento (Ajustes → Apariencia).
 - **Calendario:** en Ajustes → Calendario pega la *dirección secreta en formato iCal* de tu calendario. En Google Calendar (web) está en Configuración → tu calendario → Integrar el calendario; también sirve la de Outlook u otros. Notch muestra los eventos de hoy y mañana y, cuando falta menos de una hora para uno, la notch cerrada enseña cuánto falta (y crece un momento 5 minutos antes). La dirección se guarda cifrada con tu usuario de Windows; no la compartas, porque permite leer tu calendario.
 - **Micrófono y cámara** (actívalo en Ajustes → Módulos): cuando una app los usa, la notch cerrada lo muestra con un punto naranja (micrófono) o verde (cámara) y el nombre de la app.
 

@@ -164,4 +164,17 @@ Detalles en {1}</value></data>
   <data name="CalendarNotIcs" xml:space="preserve"><value>Esa dirección no devuelve un calendario iCal.</value></data>
   <data name="CalendarPrivacy" xml:space="preserve"><value>Quien tenga esa dirección puede leer tu calendario: no la compartas. Notch la guarda cifrada con tu usuario de Windows y solo la usa para leer eventos.</value></data>
   <data name="CalendarOkCount" xml:space="preserve"><value>Conectado. Eventos en los próximos 7 días: {0}.</value></data>
+  <data name="PosEdge" xml:space="preserve"><value>Borde</value></data>
+  <data name="PosEdgeTop" xml:space="preserve"><value>Arriba</value></data>
+  <data name="PosEdgeBottom" xml:space="preserve"><value>Abajo (sobre la barra de tareas)</value></data>
+  <data name="PosAlign" xml:space="preserve"><value>Alineación</value></data>
+  <data name="PosAlignLeft" xml:space="preserve"><value>Izquierda</value></data>
+  <data name="PosAlignCenter" xml:space="preserve"><value>Centro</value></data>
+  <data name="PosAlignRight" xml:space="preserve"><value>Derecha</value></data>
+  <data name="PosDragHint" xml:space="preserve"><value>También puedes arrastrar la notch con el mouse: al soltarla se pega al borde y a la zona (izquierda, centro o derecha) más cercana.</value></data>
+  <data name="StyleShape" xml:space="preserve"><value>Forma</value></data>
+  <data name="StyleShapeNotch" xml:space="preserve"><value>Notch (pegada al borde)</value></data>
+  <data name="StyleShapeIsland" xml:space="preserve"><value>Isla (flotante, separada del borde)</value></data>
+  <data name="StyleShapeBar" xml:space="preserve"><value>Barra (de lado a lado)</value></data>
+  <data name="StyleGlow" xml:space="preserve"><value>Borde luminoso y sombra con el color de acento</value></data>
 </root>

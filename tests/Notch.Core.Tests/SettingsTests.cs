@@ -140,4 +140,21 @@ public class SettingsTests : IDisposable
         Assert.Equal(Theme.Default.Width, t.Width);
         Assert.Equal(2000, t.AnimationMs);
     }
+
+    [Fact]
+    public void Sanitize_UnknownShape_UsesNotch()
+    {
+        Assert.Equal("notch", (Theme.Default with { Shape = "triangulo" }).Sanitize().Shape);
+        Assert.Equal("island", (Theme.Default with { Shape = "island", Glow = true }).Sanitize().Shape);
+        Assert.True((Theme.Default with { Glow = true }).Sanitize().Glow);
+    }
+
+    [Fact]
+    public void Normalize_UnknownEdgeOrAlign_UsesTopCenter()
+    {
+        var s = (AppSettings.Default with { Edge = "lado", Align = null! }).Normalize();
+        Assert.Equal(("top", "center"), (s.Edge, s.Align));
+        Assert.Equal("bottom", (AppSettings.Default with { Edge = "bottom" }).Normalize().Edge);
+        Assert.NotEqual(AppSettings.Default, AppSettings.Default with { Align = "left" });
+    }
 }
